@@ -24,7 +24,7 @@ Photos are processed in memory and never stored. Only the verdict is kept, for o
 | `frontend/` | Mobile web app (React + Vite) | Workstream 3 |
 | `benchmark/` | Name pairs and the scoring script | Workstreams 2 and 4 |
 | `synthetic-docs/` | Invented test documents only | Workstream 4 |
-| `infra/` | AWS SAM template, region `ap-south-1` | Workstream 1 |
+| `infra/` | AWS SAM template, region `ap-southeast-2` (Sydney; the free plan is limited to one region) | Workstream 1 |
 
 ## Run it locally
 

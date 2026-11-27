@@ -1,6 +1,6 @@
 import os
 
-REGION = os.environ.get("AWS_REGION", "ap-south-1")
+REGION = os.environ.get("AWS_REGION", "ap-southeast-2")
 VISION_MODEL_ID = os.environ.get("VISION_MODEL_ID", "")
 TEXT_MODEL_ID = os.environ.get("TEXT_MODEL_ID", "")
 RESULTS_TABLE = os.environ.get("RESULTS_TABLE", "")
