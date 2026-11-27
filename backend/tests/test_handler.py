@@ -1,0 +1,62 @@
+import base64
+import json
+
+from ek_naam.handler import lambda_handler
+
+IMAGE = base64.b64encode(b"\xff\xd8\xff\xe0fake-jpeg").decode()
+
+
+def call(body):
+    response = lambda_handler({"body": json.dumps(body)}, None)
+    return response["statusCode"], json.loads(response["body"])
+
+
+def request(**overrides):
+    body = {
+        "scheme": "pm-usp-csss",
+        "language": "hi",
+        "documents": [
+            {"type": "aadhaar", "image": IMAGE},
+            {"type": "marksheet", "image": IMAGE},
+        ],
+    }
+    body.update(overrides)
+    return body
+
+
+def test_missing_aadhaar():
+    status, body = call(request(documents=[{"type": "marksheet", "image": IMAGE}]))
+    assert status == 400
+    assert body["error"] == "missing_aadhaar"
+
+
+def test_unknown_scheme():
+    status, body = call(request(scheme="nsp-other"))
+    assert status == 400
+    assert body["error"] == "bad_scheme"
+
+
+def test_duplicate_document():
+    docs = [{"type": "aadhaar", "image": IMAGE}, {"type": "aadhaar", "image": IMAGE}]
+    status, body = call(request(documents=docs))
+    assert status == 400
+    assert body["error"] == "bad_documents"
+
+
+def test_bad_image():
+    docs = [{"type": "aadhaar", "image": "not base64!!"}]
+    status, body = call(request(documents=docs))
+    assert status == 400
+    assert body["error"] == "bad_image"
+
+
+def test_too_large():
+    big = "A" * (6 * 1024 * 1024)
+    status, body = call(request(documents=[{"type": "aadhaar", "image": big}]))
+    assert status == 413
+
+
+def test_unbuilt_steps_return_501():
+    status, body = call(request())
+    assert status == 501
+    assert body["error"] == "not_built_yet"

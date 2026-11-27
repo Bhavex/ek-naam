@@ -1,0 +1,4 @@
+id,category,reference,other,expected_person,cashfree_category
+example-1,phonetic,Pooja Kumari,Puja Kumari,same_person,
+example-2,initials,Pooja Kumari,P. Kumari,unclear,
+example-3,different_person,Pooja Kumari,Pooja Kumar,different_person,
