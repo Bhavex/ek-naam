@@ -1,22 +1,29 @@
-set,file,document,name_printed,dob_printed,planted_issue,expected_person
-pooja,pooja-aadhaar-clean.jpg,aadhaar,Pooja Kumari,14/03/2006,none (reference),same_person
-pooja,pooja-marksheet-puja-typo.jpg,marksheet,PUJA KUMARI,14-03-2006,phonetic_variant,same_person
-pooja,pooja-passbook-caps.jpg,passbook,POOJA KUMARI,,case_or_spacing,same_person
-rahul,rahul-aadhaar-clean.jpg,aadhaar,Rahul Kumar Verma,22/07/2006,none (reference),same_person
-rahul,rahul-marksheet-dob-dots.jpg,marksheet,RAHUL KUMAR VERMA,22.07.2006,dob_format,same_person
-rahul,rahul-passbook-kr.jpg,passbook,Rahul Kr. Verma,,abbreviation,same_person
-sneha,sneha-aadhaar-surname-first.jpg,aadhaar,Gandla Sneha Reddy,09/11/2005,none (reference),same_person
-sneha,sneha-marksheet-order.jpg,marksheet,SNEHA REDDY GANDLA,09/11/2005,word_order,same_person
-sneha,sneha-passbook-initial.jpg,passbook,G. Sneha Reddy,,initial_only,unclear
-ankit,ankit-aadhaar-clean.jpg,aadhaar,Ankit Sharma,05/08/2006,none (reference),same_person
-ankit,ankit-marksheet-hindi-dob-swap.jpg,marksheet,अंकित शर्मा,08/05/2006,script_difference + dob_different,same_person (name) / dob_different
-ankit,ankit-passbook-mr.jpg,passbook,Mr. Ankit Sharma,,honorific,same_person
-imran,imran-aadhaar-mohd.jpg,aadhaar,Mohd Imran Khan,30/01/2006,none (reference),same_person
-imran,imran-marksheet-mohammad.jpg,marksheet,MOHAMMAD IMRAN KHAN,30/01/2006,abbreviation,same_person
-imran,imran-passbook-missing.jpg,passbook,Imran Khan,,missing_part,unclear
-meera,meera-aadhaar-clean.jpg,aadhaar,Meera Nair,17/06/2006,none (reference),same_person
-meera,meera-marksheet-clean.jpg,marksheet,MEERA NAIR,17/06/2006,none (control: should raise no alarm),same_person
-meera,meera-passbook-clean.jpg,passbook,Meera Nair,,none (control: should raise no alarm),same_person
-aman,aman-aadhaar-clean.jpg,aadhaar,Aman Gupta,12/12/2005,none (reference),same_person
-aman,aman-marksheet-clean.jpg,marksheet,AMAN GUPTA,12/12/2005,none,same_person
-aman,aman-passbook-sibling.jpg,passbook,Amit Gupta,,different_name (sibling's passbook),different_person
+set,file,document,watermark,name_printed,name_printed_hindi,dob_printed,planted_issue,expected_name,expected_dob
+pooja,pooja-aadhaar-clean.jpg,aadhaar,full,Pooja Kumari,पूजा कुमारी,14/03/2006,none (reference),reference,reference
+pooja,pooja-marksheet-puja-typo.jpg,marksheet,full,PUJA KUMARI,,14-03-2006,phonetic_variant,same_person,dob_format
+pooja,pooja-passbook-caps.jpg,passbook,full,POOJA KUMARI,,,case_or_spacing,same_person,not_printed
+rahul,rahul-aadhaar-clean.jpg,aadhaar,full,Rahul Kumar Verma,राहुल कुमार वर्मा,22/07/2006,none (reference),reference,reference
+rahul,rahul-marksheet-dob-dots.jpg,marksheet,full,RAHUL KUMAR VERMA,,22.07.2006,dob_format,same_person,dob_format
+rahul,rahul-passbook-kr.jpg,passbook,full,Rahul Kr. Verma,,,abbreviation,same_person,not_printed
+sneha,sneha-aadhaar-surname-first.jpg,aadhaar,full,Gandla Sneha Reddy,गंडला स्नेहा रेड्डी,09/11/2005,none (reference),reference,reference
+sneha,sneha-marksheet-order.jpg,marksheet,full,SNEHA REDDY GANDLA,,09/11/2005,word_order,same_person,match
+sneha,sneha-passbook-initial.jpg,passbook,full,G. Sneha Reddy,,,initial_only,unclear,not_printed
+ankit,ankit-aadhaar-clean.jpg,aadhaar,full,Ankit Sharma,अंकित शर्मा,05/08/2006,none (reference),reference,reference
+ankit,ankit-marksheet-hindi-dob-swap.jpg,marksheet,full,अंकित शर्मा,,08/05/2006,script_difference + dob_different,same_person,dob_different
+ankit,ankit-passbook-mr.jpg,passbook,full,Mr. Ankit Sharma,,,honorific,same_person,not_printed
+imran,imran-aadhaar-mohd.jpg,aadhaar,full,Mohd Imran Khan,मोहम्मद इमरान खान,30/01/2006,none (reference),reference,reference
+imran,imran-marksheet-mohammad.jpg,marksheet,full,MOHAMMAD IMRAN KHAN,,30/01/2006,abbreviation,same_person,match
+imran,imran-passbook-missing.jpg,passbook,full,Imran Khan,,,missing_part,unclear,not_printed
+meera,meera-aadhaar-clean.jpg,aadhaar,full,Meera Nair,मीरा नायर,17/06/2006,none (reference),reference,reference
+meera,meera-marksheet-clean.jpg,marksheet,full,MEERA NAIR,,17/06/2006,none (control: should raise no alarm),same_person,match
+meera,meera-passbook-clean.jpg,passbook,full,Meera Nair,,,none (control: should raise no alarm),same_person,not_printed
+aman,aman-aadhaar-clean.jpg,aadhaar,full,Aman Gupta,अमन गुप्ता,12/12/2005,none (reference),reference,reference
+aman,aman-marksheet-clean.jpg,marksheet,full,AMAN GUPTA,,12/12/2005,none,same_person,match
+aman,aman-passbook-sibling.jpg,passbook,full,Amit Gupta,,,different_name (sibling's passbook),different_person,not_printed
+pooja,pooja-aadhaar-clean-lowmark.jpg,aadhaar,low,Pooja Kumari,पूजा कुमारी,14/03/2006,none (reference),reference,reference
+rahul,rahul-aadhaar-clean-lowmark.jpg,aadhaar,low,Rahul Kumar Verma,राहुल कुमार वर्मा,22/07/2006,none (reference),reference,reference
+sneha,sneha-aadhaar-surname-first-lowmark.jpg,aadhaar,low,Gandla Sneha Reddy,गंडला स्नेहा रेड्डी,09/11/2005,none (reference),reference,reference
+ankit,ankit-aadhaar-clean-lowmark.jpg,aadhaar,low,Ankit Sharma,अंकित शर्मा,05/08/2006,none (reference),reference,reference
+imran,imran-aadhaar-mohd-lowmark.jpg,aadhaar,low,Mohd Imran Khan,मोहम्मद इमरान खान,30/01/2006,none (reference),reference,reference
+meera,meera-aadhaar-clean-lowmark.jpg,aadhaar,low,Meera Nair,मीरा नायर,17/06/2006,none (reference),reference,reference
+aman,aman-aadhaar-clean-lowmark.jpg,aadhaar,low,Aman Gupta,अमन गुप्ता,12/12/2005,none (reference),reference,reference
