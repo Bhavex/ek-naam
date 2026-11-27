@@ -3,12 +3,6 @@ Transform: AWS::Serverless-2016-10-31
 Description: Ek Naam - pre-submission name and DOB checker
 
 Parameters:
-  VisionModelId:
-    Type: String
-    Default: ""
-  TextModelId:
-    Type: String
-    Default: ""
   AllowedOrigin:
     Type: String
     Default: "*"
@@ -53,18 +47,12 @@ Resources:
       Handler: ek_naam.handler.lambda_handler
       Environment:
         Variables:
-          VISION_MODEL_ID: !Ref VisionModelId
-          TEXT_MODEL_ID: !Ref TextModelId
           RESULTS_TABLE: !Ref ResultsTable
           RESULT_TTL_SECONDS: "3600"
       Policies:
         - DynamoDBWritePolicy:
             TableName: !Ref ResultsTable
         - Statement:
-            - Effect: Allow
-              Action:
-                - bedrock:InvokeModel
-              Resource: "*"
             - Effect: Allow
               Action:
                 - textract:DetectDocumentText

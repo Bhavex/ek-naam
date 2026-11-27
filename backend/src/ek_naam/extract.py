@@ -1,8 +1,8 @@
-def read_with_bedrock(document_type: str, image: bytes) -> dict:
+def read_lines_with_textract(image: bytes) -> list[dict]:
     raise NotImplementedError
 
 
-def read_lines_with_textract(image: bytes) -> list[str]:
+def pick_fields(document_type: str, lines: list[dict]) -> dict:
     raise NotImplementedError
 
 
