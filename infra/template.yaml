@@ -9,9 +9,7 @@ Parameters:
 
 Globals:
   Function:
-    Runtime: python3.12
-    Architectures: [arm64]
-    MemorySize: 1024
+    MemorySize: 2048
     Timeout: 28
     LoggingConfig:
       LogFormat: Text
@@ -43,8 +41,8 @@ Resources:
   CheckFunction:
     Type: AWS::Serverless::Function
     Properties:
-      CodeUri: ../backend/src/
-      Handler: ek_naam.handler.lambda_handler
+      PackageType: Image
+      Architectures: [arm64]
       Environment:
         Variables:
           RESULTS_TABLE: !Ref ResultsTable
@@ -52,12 +50,6 @@ Resources:
       Policies:
         - DynamoDBWritePolicy:
             TableName: !Ref ResultsTable
-        - Statement:
-            - Effect: Allow
-              Action:
-                - textract:DetectDocumentText
-                - polly:SynthesizeSpeech
-              Resource: "*"
       Events:
         Check:
           Type: HttpApi
@@ -65,6 +57,11 @@ Resources:
             ApiId: !Ref Api
             Path: /check
             Method: POST
+
+    Metadata:
+      Dockerfile: Dockerfile
+      DockerContext: ../backend
+      DockerTag: latest
 
   CheckFunctionLogs:
     Type: AWS::Logs::LogGroup

@@ -64,8 +64,7 @@ This is the agreement between the frontend (Workstream 3), the AWS pipeline (Wor
   ],
   "explanation": {
     "language": "hi",
-    "text": "<plain-language fix plan>",
-    "audio": "<base64 MP3 from Polly>"
+    "text": "<plain-language fix plan>"
   },
   "expiresAt": "2026-11-29T10:00:00Z"
 }
@@ -87,7 +86,7 @@ This is the agreement between the frontend (Workstream 3), the AWS pipeline (Wor
 | --- | --- | --- |
 | `400` | Missing Aadhaar, unknown document type, bad image | `{ "error": "<code>", "message": "<plain words>" }` |
 | `413` | Request over 5 MB | same shape |
-| `502` | Bedrock or Textract failed | same shape |
+| `502` | Unexpected failure while reading or saving | same shape |
 
 ## Rules everyone follows
 

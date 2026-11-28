@@ -8,8 +8,8 @@ from concurrent.futures import ThreadPoolExecutor
 from . import config
 from .engine import fix_direction, person_view, portal_view
 from .engine.verdicts import Verdict
-from .explain import explain, speak
-from .extract import extract_fields
+from .explain import explain
+from .extract import ImageUnreadable, extract_fields
 from .store import save_result
 
 log = logging.getLogger()
@@ -98,9 +98,11 @@ def lambda_handler(event, context):
         documents = [
             {"type": d["type"], "fields": f} for d, f in zip(request["documents"], fields)
         ]
+        for d in documents:
+            if not d["fields"]["name"]["value"]:
+                raise BadRequest("unreadable", f"The name on the {d['type']} could not be read. Please retake the photo.")
         comparisons = compare(request["scheme"], documents)
         text = explain(comparisons, request["language"])
-        audio = base64.b64encode(speak(text, request["language"])).decode("ascii")
         check_id = str(uuid.uuid4())
         result = {
             "checkId": check_id,
@@ -108,7 +110,7 @@ def lambda_handler(event, context):
             "reference": "aadhaar",
             "documents": documents,
             "comparisons": comparisons,
-            "explanation": {"language": request["language"], "text": text, "audio": audio},
+            "explanation": {"language": request["language"], "text": text},
         }
         result["expiresAt"] = save_result(check_id, result)
         log.info(json.dumps({
@@ -122,6 +124,9 @@ def lambda_handler(event, context):
     except BadRequest as e:
         log.info(json.dumps({"event": "bad_request", "code": e.code}))
         return respond(e.status, {"error": e.code, "message": str(e)})
+    except ImageUnreadable:
+        log.info(json.dumps({"event": "bad_request", "code": "bad_image"}))
+        return respond(400, {"error": "bad_image", "message": "A photo could not be read. Please retake it."})
     except NotImplementedError:
         return respond(501, {"error": "not_built_yet", "message": "This step is not built yet."})
     except Exception:
