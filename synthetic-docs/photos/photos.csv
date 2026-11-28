@@ -1,0 +1,31 @@
+photo,source_file,conditions
+sneha-aadhaar-surname-first-lowmark-photo.jpg,sneha-aadhaar-surname-first-lowmark.jpg,strong tilt and rotation
+rahul-aadhaar-clean-lowmark-photo.jpg,rahul-aadhaar-clean-lowmark.jpg,straight, light glare
+sneha-aadhaar-surname-first-lowmark-photo2.jpg,sneha-aadhaar-surname-first-lowmark.jpg,close, right edge cut off, glare
+imran-aadhaar-mohd-lowmark-photo.jpg,imran-aadhaar-mohd-lowmark.jpg,straight
+meera-aadhaar-clean-lowmark-photo.jpg,meera-aadhaar-clean-lowmark.jpg,tilted, right edge cut off
+aman-aadhaar-clean-lowmark-photo.jpg,aman-aadhaar-clean-lowmark.jpg,rotated about 60 degrees, glare
+ankit-aadhaar-clean-lowmark-photo.jpg,ankit-aadhaar-clean-lowmark.jpg,straight
+sneha-passbook-initial-photo.jpg,sneha-passbook-initial.jpg,straight, close
+sneha-aadhaar-surname-first-photo.jpg,sneha-aadhaar-surname-first.jpg,straight, full watermark
+sneha-marksheet-order-photo.jpg,sneha-marksheet-order.jpg,far away, slight blur
+rahul-marksheet-dob-dots-photo.jpg,rahul-marksheet-dob-dots.jpg,tilted, blurry
+rahul-passbook-kr-photo.jpg,rahul-passbook-kr.jpg,tilted, glare
+rahul-aadhaar-clean-photo.jpg,rahul-aadhaar-clean.jpg,full watermark, glare over 'Kumar'
+pooja-passbook-caps-photo.jpg,pooja-passbook-caps.jpg,tilted, glare in header
+pooja-marksheet-puja-typo-photo.jpg,pooja-marksheet-puja-typo.jpg,straight, glare near roll no.
+pooja-aadhaar-clean-photo.jpg,pooja-aadhaar-clean.jpg,tilted, full watermark
+meera-passbook-clean-photo.jpg,meera-passbook-clean.jpg,heavy blur
+meera-marksheet-clean-photo.jpg,meera-marksheet-clean.jpg,tilted, glare
+meera-aadhaar-clean-photo.jpg,meera-aadhaar-clean.jpg,full watermark, glare on Hindi name
+imran-aadhaar-mohd-photo.jpg,imran-aadhaar-mohd.jpg,far away, full watermark, glare on Hindi name
+imran-passbook-missing-photo.jpg,imran-passbook-missing.jpg,tilted
+imran-marksheet-mohammad-photo.jpg,imran-marksheet-mohammad.jpg,far away, glare on header
+ankit-passbook-mr-photo.jpg,ankit-passbook-mr.jpg,close, glare
+ankit-aadhaar-clean-photo.jpg,ankit-aadhaar-clean.jpg,full watermark, glare
+ankit-aadhaar-clean-photo2.jpg,ankit-aadhaar-clean.jpg,full watermark, blurry, glare on Hindi surname
+ankit-marksheet-hindi-dob-swap-photo.jpg,ankit-marksheet-hindi-dob-swap.jpg,tilted, screen moire
+aman-passbook-sibling-photo.jpg,aman-passbook-sibling.jpg,tilted
+aman-marksheet-clean-photo.jpg,aman-marksheet-clean.jpg,blurry, glare on name
+aman-aadhaar-clean-photo.jpg,aman-aadhaar-clean.jpg,tilted, full watermark, glare on Hindi name
+pooja-aadhaar-clean-lowmark-photo.jpg,pooja-aadhaar-clean-lowmark.jpg,straight, slight glare
