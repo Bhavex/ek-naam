@@ -4,13 +4,15 @@ import unicodedata
 from .verdicts import Portal
 
 
-def strict_form(name: str) -> str:
-    text = unicodedata.normalize("NFC", name)
+def strict_form(name: str | None) -> str:
+    text = unicodedata.normalize("NFC", name or "")
     text = re.sub(r"\s+", " ", text).strip()
     return text.casefold()
 
 
-def portal_view(reference: str, other: str) -> Portal:
-    if strict_form(reference) == strict_form(other):
+def portal_view(reference: str | None, other: str | None) -> Portal:
+    left = strict_form(reference)
+    right = strict_form(other)
+    if left and right and left == right:
         return Portal.MATCH
     return Portal.WILL_LIKELY_FAIL

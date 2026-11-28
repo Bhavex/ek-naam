@@ -25,11 +25,12 @@ class Reason(str, Enum):
     DIFFERENT_NAME = "different_name"
     DOB_FORMAT = "dob_format"
     DOB_DIFFERENT = "dob_different"
+    DAY_MONTH_SWAPPED = "day_month_swapped"
 
 
 @dataclass
 class Verdict:
-    portal: Portal
+    portal: Portal | None
     person: Person
     reasons: list[Reason] = field(default_factory=list)
 
