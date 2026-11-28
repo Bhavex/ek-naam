@@ -9,7 +9,7 @@ Parameters:
 
 Globals:
   Function:
-    MemorySize: 2048
+    MemorySize: 512
     Timeout: 28
     LoggingConfig:
       LogFormat: Text
