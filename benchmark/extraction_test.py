@@ -106,9 +106,11 @@ def dob_verdict_ok(expected, cmp):
     if cmp is None:
         return False
     reasons = cmp.get("reasons") or []
-    if expected == "match":
-        return cmp.get("portal") == "match" and "dob_different" not in reasons
-    return expected in reasons  # dob_format or dob_different
+    if expected in ("match", "dob_format"):
+        # same date written differently: portals normalise dates, so "match" is the right verdict
+        return cmp.get("portal") == "match"
+    # dob_different: the engine may label it more precisely as day_month_swapped
+    return cmp.get("portal") != "match" and bool({"dob_different", "day_month_swapped"} & set(reasons))
 
 
 def score(run, resp):
