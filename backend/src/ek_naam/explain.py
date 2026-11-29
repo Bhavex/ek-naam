@@ -140,6 +140,8 @@ def explain_dob(comparison: dict, language: str) -> str:
     if status == "year_only":
         return t["dob_year_only"].format(doc=doc)
     if status == "unreadable":
+        if comparison.get("reference") is None and comparison.get("value") is not None:
+            doc = DOCUMENT_NAMES[language]["aadhaar"]
         return t["dob_unreadable"].format(doc=doc)
     if status == "different":
         text = t["dob_different"].format(
@@ -158,5 +160,5 @@ def explain(comparisons: list[dict], language: str) -> str:
         explain_dob(c, language) if c.get("field") == "dob" else explain_name(c, language)
         for c in comparisons
     ]
-    lines = [line for line in lines if line]
+    lines = list(dict.fromkeys(line for line in lines if line))
     return "\n".join(lines) if lines else TEMPLATES[language]["no_issue"]

@@ -104,3 +104,13 @@ def test_bad_image_names_the_document():
     status, body = call(request(documents=docs))
     assert status == 400
     assert body["document"] == "passbook"
+
+
+def test_low_confidence_reading_keeps_a_same_person_abbreviation():
+    documents = [
+        {"type": "aadhaar", "fields": {"name": {"value": "Rahul Kumar Verma", "reading": "confident"}, "dob": {"value": None, "reading": "check"}}},
+        {"type": "passbook", "fields": {"name": {"value": "Rahul Kr. Verma", "reading": "check"}, "dob": {"value": None, "reading": "check"}}},
+    ]
+    comparisons = compare("pm-usp-csss", documents)
+    assert comparisons[0]["person"] == "same_person"
+    assert comparisons[0]["portal"] == "will_likely_fail"

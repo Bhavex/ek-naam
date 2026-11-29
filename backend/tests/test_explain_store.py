@@ -98,3 +98,14 @@ def test_store_keeps_verdicts_only_and_sets_expiry():
     assert item["comparisons"][0]["portal"] == "will_likely_fail"
     assert item["expiresAtEpoch"] > 0
     assert expires.endswith("Z")
+
+
+def test_unreadable_aadhaar_dob_names_the_aadhaar():
+    from ek_naam.explain import explain
+
+    comparisons = [
+        {"document": "marksheet", "field": "dob", "dob": "unreadable", "reference": None, "value": "2006-07-22", "reasons": []},
+        {"document": "passbook", "field": "dob", "dob": "unreadable", "reference": None, "value": "2006-07-22", "reasons": []},
+    ]
+    text = explain(comparisons, "en")
+    assert text == "We could not read the date of birth on your Aadhaar. Please retake the photo."

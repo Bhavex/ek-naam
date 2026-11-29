@@ -36,6 +36,7 @@ function normalizeFix(value) {
     change: typeof value.change === "string" ? value.change : null,
     source: typeof value.source === "string" ? value.source : null,
     binding: typeof value.binding === "boolean" ? value.binding : null,
+    text: typeof value.text === "string" ? value.text : null,
   };
 }
 

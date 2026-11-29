@@ -17,7 +17,7 @@ from .engine import (
     person_view,
     portal_view,
 )
-from .explain import explain
+from .explain import explain, fix_sentence
 from .extract import ImageUnreadable, extract_fields
 from .store import save_result
 
@@ -103,12 +103,12 @@ def compare(scheme: str, documents: list[dict]) -> list[dict]:
             continue
 
         name = _field_value(document, "name")
-        if (
+        name_person, name_reasons = person_view(reference_name, name)
+        readings_confident = (
             _field_reading(reference, "name") == "confident"
             and _field_reading(document, "name") == "confident"
-        ):
-            name_person, name_reasons = person_view(reference_name, name)
-        else:
+        )
+        if not readings_confident and name_person is Person.DIFFERENT_PERSON:
             name_person = Person.UNCLEAR
             name_reasons = [Reason.NEAR_MATCH_CHECK_ORIGINAL]
         name_portal = portal_view(reference_name, name)
@@ -199,6 +199,9 @@ def lambda_handler(event, context):
                 )
         comparisons = compare(request["scheme"], documents)
         text = explain(comparisons, request["language"])
+        for comparison in comparisons:
+            if comparison.get("fix"):
+                comparison["fix"]["text"] = fix_sentence(comparison["fix"], request["language"]).strip() or None
         check_id = str(uuid.uuid4())
         result = {
             "checkId": check_id,

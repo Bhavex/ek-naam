@@ -80,7 +80,7 @@ const COPY = {
     dobNotPrinted: "DOB isn't printed on this document",
     reasons: "Reasons",
     whatToDo: "What to do",
-    documentToCorrect: "Document to correct",
+    documentToCorrect: "What to do",
     fixSource: "Source",
     officialGuidance: "Official guidance",
     suggestion: "Suggestion",
@@ -166,7 +166,7 @@ const COPY = {
     dobNotPrinted: "इस दस्तावेज़ पर जन्मतिथि छपी नहीं है",
     reasons: "कारण",
     whatToDo: "क्या करें",
-    documentToCorrect: "जिस दस्तावेज़ में सुधार करना है",
+    documentToCorrect: "क्या करें",
     fixSource: "स्रोत",
     officialGuidance: "आधिकारिक मार्गदर्शन",
     suggestion: "सुझाव",
@@ -884,7 +884,7 @@ export default function App() {
                             <p className="fix-detail-row">
                               <strong>{copy.documentToCorrect}:</strong>
                               <span className="fix-detail-value">
-                                {getDocumentLabel(copy, fix.change)}
+                                {fix.text || fix.change || copy.notAvailable}
                               </span>
                             </p>
                             <p className="fix-detail-row">
