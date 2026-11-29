@@ -158,14 +158,26 @@ def compare(scheme: str, documents: list[dict]) -> list[dict]:
     return comparisons
 
 
+def is_warmup(event) -> bool:
+    body = (event or {}).get("body") or ""
+    return len(body) < 64 and body.replace(" ", "") == '{"warm":true}'
+
+
 def lambda_handler(event, context):
     started = time.monotonic()
+    if is_warmup(event):
+        return {"statusCode": 204, "headers": {"cache-control": "no-store"}, "body": ""}
     try:
         request = parse(event)
         with ThreadPoolExecutor(max_workers=len(request["documents"])) as pool:
             fields = list(
                 pool.map(
-                    lambda d: extract_fields(d["type"], d["bytes"], started + config.OCR_BUDGET_SECONDS),
+                    lambda d: extract_fields(
+                        d["type"],
+                        d["bytes"],
+                        started + config.OCR_BUDGET_SECONDS,
+                        started + config.OCR_HARD_SECONDS,
+                    ),
                     request["documents"],
                 )
             )

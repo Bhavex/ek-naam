@@ -251,48 +251,40 @@ def confirm_dob(img, lines: list[dict], fields: dict) -> None:
                 return
 
 
-def extract_fields(document_type: str, image: bytes, deadline: float | None = None) -> dict:
+def extract_fields(
+    document_type: str,
+    image: bytes,
+    deadline: float | None = None,
+    hard_deadline: float | None = None,
+) -> dict:
     img = preprocess(image)
-    hard = (deadline if deadline is not None else time.monotonic() + 14) + 6
-    attempts = [(img, 6), (img, 4), (img, 11)]
     best = None
-    index = 0
-    while index < len(attempts):
-        view, psm = attempts[index]
-        index += 1
-        if best is not None and deadline is not None and time.monotonic() > deadline:
+    for psm in (6, 4, 11):
+        now = time.monotonic()
+        if best is not None and deadline is not None and now > deadline:
             break
-        remaining = hard - time.monotonic()
-        if remaining < 1:
+        remaining = None if hard_deadline is None else hard_deadline - now
+        if remaining is not None and remaining < 1:
             break
         try:
-            lines = read_lines_from(view, psm, timeout=remaining)
+            lines = read_lines_from(img, psm, timeout=remaining)
         except RuntimeError:
             break
         fields = pick_fields(document_type, lines)
         if best is None or (fields["name"]["value"] and not best[1]["name"]["value"]):
-            best = (lines, fields, view)
+            best = (lines, fields)
         if fields["name"]["value"] and fields["dob"]["value"] is not None:
-            best = (lines, fields, view)
+            best = (lines, fields)
             break
         if document_type == "passbook" and fields["name"]["value"]:
-            best = (lines, fields, view)
+            best = (lines, fields)
             break
-        if index == len(attempts) and len(attempts) == 3:
-            for angle in (-6, 6):
-                attempts.append((tilt(img, angle), 6))
     if best is None:
         return pick_fields(document_type, [])
-    lines, fields, view = best
+    lines, fields = best
     if deadline is None or time.monotonic() < deadline:
         try:
-            confirm_dob(view, lines, fields)
+            confirm_dob(img, lines, fields)
         except RuntimeError:
             pass
     return fields
-
-
-def tilt(img, angle: float):
-    from PIL import Image
-
-    return img.rotate(angle, expand=True, fillcolor=255, resample=Image.BICUBIC)

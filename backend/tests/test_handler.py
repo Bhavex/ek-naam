@@ -84,3 +84,10 @@ def test_low_confidence_name_cannot_be_classified_as_different_person():
 
     assert comparisons[0]["person"] == "unclear"
     assert comparisons[0]["reasons"] == ["near_match_check_original"]
+
+
+def test_warmup_returns_204_without_reading():
+    from ek_naam import handler
+
+    response = handler.lambda_handler({"body": '{"warm": true}'}, None)
+    assert response["statusCode"] == 204
