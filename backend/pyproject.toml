@@ -2,7 +2,7 @@
 name = "ek-naam"
 version = "0.1.0"
 requires-python = ">=3.12"
-dependencies = ["pillow>=10.4", "pytesseract>=0.3.13"]
+dependencies = ["pillow>=10.4", "pytesseract>=0.3.13", "indic-transliteration==2.3.83"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "boto3>=1.35"]
@@ -10,3 +10,4 @@ dev = ["pytest>=8", "boto3>=1.35"]
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests"]
+
