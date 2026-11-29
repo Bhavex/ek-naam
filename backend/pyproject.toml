@@ -11,3 +11,5 @@ dev = ["pytest>=8", "boto3>=1.35"]
 pythonpath = ["src"]
 testpaths = ["tests"]
 
+[tool.setuptools.package-data]
+"ek_naam.engine" = ["data/name_tokens.sqlite3", "data/README.md"]

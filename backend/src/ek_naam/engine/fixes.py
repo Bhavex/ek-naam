@@ -15,9 +15,23 @@ class _FixRule:
 # Scheme policy is kept in a rule table to make supported directions explicit.
 _FIX_RULES = {
     ("pm-usp-csss", "marksheet", "name"): (
+        _FixRule(
+            "Check the spelling on your original document.",
+            "General name review guidance",
+            False,
+            required_reason=Reason.NEAR_MATCH_CHECK_ORIGINAL,
+            requires_same_person=False,
+        ),
         _FixRule("aadhaar", "PM-USP CSSS FAQ Q15a", True),
     ),
     ("pm-usp-csss", "passbook", "name"): (
+        _FixRule(
+            "Check the spelling on your original document.",
+            "General name review guidance",
+            False,
+            required_reason=Reason.NEAR_MATCH_CHECK_ORIGINAL,
+            requires_same_person=False,
+        ),
         _FixRule(
             "confirm the account-holder name with the bank before correcting a record",
             "General recommendation; the PM-USP CSSS FAQ does not specify a passbook correction direction",

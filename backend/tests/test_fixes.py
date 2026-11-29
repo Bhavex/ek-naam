@@ -76,3 +76,22 @@ def test_day_month_swap_returns_non_binding_review_guidance():
     assert fix is not None
     assert fix.binding is False
     assert "DD/MM" in fix.change
+
+
+def test_near_name_match_recommends_checking_original_spelling():
+    fix = fix_direction(
+        "pm-usp-csss",
+        "marksheet",
+        "name",
+        verdict(
+            Portal.WILL_LIKELY_FAIL,
+            Person.UNCLEAR,
+            Reason.NEAR_MATCH_CHECK_ORIGINAL,
+        ),
+    )
+
+    assert fix == Fix(
+        "Check the spelling on your original document.",
+        "General name review guidance",
+        False,
+    )

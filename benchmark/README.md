@@ -17,6 +17,7 @@ python3 benchmark/run.py
 
 | Column | Meaning |
 | --- | --- |
-| `category` | `phonetic`, `initials`, `abbreviation`, `word_order`, `honorific`, `missing_part`, `script`, `different_person` |
+| `category` | `phonetic`, `initials`, `abbreviation`, `word_order`, `honorific`, `missing_part`, `script`, `near_match`, `different_person` |
 | `expected_person` | `same_person`, `unclear` or `different_person` |
+| `expected_reason` | Optional exact reason expected from Ek Naam; the benchmark reports its accuracy for rows that provide one. |
 | `cashfree_category` | Cashfree's result for the pair, typed as shown: `Direct Match`, `Good Partial Match`, `Moderate Partial Match`, `Poor Partial Match`, `No Match`. Leave blank if not tested. |

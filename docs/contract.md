@@ -113,6 +113,8 @@ Change this shared contract only after telling the whole team.
 
 - comparisons has one row per field (name and dob) for every non-Aadhaar document. A DOB row is always present, including for passbooks.
 - Each document includes an identity summary relative to the Aadhaar reference. The Aadhaar reference is same_person relative to itself.
+- A name part that differs by one added, dropped, substituted, or adjacent-swapped letter is a near match only when every other name part matches exactly. Return person=unclear with reason near_match_check_original; never promote it to same_person by phonetic similarity or DOB. The portal result remains will_likely_fail because its name check is strict, and the fix says “Check the spelling on your original document.”
+- A whole name part with a larger difference, such as Aman versus Amit, can be different_person. Approved equivalents such as Puja/Pooja, Kr./Kumar, and Mohd/Mohammad remain eligible for same_person.
 - DOB parser output contains value and precision. Full dates are normalized to ISO YYYY-MM-DD with precision day. Dates read from Indian documents are parsed as DD/MM/YYYY; for example, 01/02/2006 means 1 February 2006.
 - A year-only value such as 2005, Year of Birth: 2005, or जन्म वर्ष: 2005 is normalized to {"value": "2005", "precision": "year"}. Full dates use precision day.
 - Two full dates that agree are match; differing full dates are different. Two year-only values with the same year are year_only, never match; the year agrees but the full DOB cannot be checked. Two year-only values with different years are different with reason dob_different.

@@ -284,3 +284,21 @@ def test_full_date_parser_accepts_separator_and_devanagari_digit_variants():
 
 def test_year_only_parser_rejects_invalid_year():
     assert parse_dob("Year of Birth: 0000") is None
+
+
+def test_near_name_with_matching_dob_stays_unclear_and_portal_fails():
+    documents = [
+        document("aadhaar", name="Ravi", dob="05/08/2006"),
+        document("marksheet", name="Ravik", dob="05/08/2006"),
+    ]
+
+    comparisons = compare("pm-usp-csss", documents)
+    name_row, dob_row = comparisons
+
+    assert name_row["person"] == "unclear"
+    assert name_row["portal"] == "will_likely_fail"
+    assert name_row["reasons"] == ["near_match_check_original"]
+    assert name_row["fix"]["change"] == "Check the spelling on your original document."
+    assert dob_row["dob"] == "match"
+    assert dob_row["portal"] == "match"
+    assert documents[1]["identity"] == "unclear"
