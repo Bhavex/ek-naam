@@ -31,6 +31,8 @@ const COPY = {
     gallery: "Choose from gallery",
     remove: "Remove photo",
     check: "Check my documents",
+    checkTime: "Takes about 15 seconds.",
+    startOverConfirm: "Start over? Your current result will be cleared from this screen.",
     retry: "Try again",
     backToPhotos: "Back to photos",
     cancel: "Cancel",
@@ -117,6 +119,8 @@ const COPY = {
     gallery: "गैलरी से चुनें",
     remove: "फ़ोटो हटाएँ",
     check: "दस्तावेज़ जाँचें",
+    checkTime: "लगभग 15 सेकंड लगते हैं।",
+    startOverConfirm: "फिर से शुरू करें? आपका मौजूदा नतीजा इस स्क्रीन से हट जाएगा।",
     retry: "फिर से कोशिश करें",
     backToPhotos: "फ़ोटो पर वापस जाएँ",
     cancel: "रद्द करें",
@@ -540,6 +544,7 @@ export default function App() {
   }
 
   function startOver() {
+    if (result && !window.confirm(copy.startOverConfirm)) return;
     stopSpeech();
     setPhotos({});
     setResult(null);
@@ -560,12 +565,18 @@ export default function App() {
         <div className="header-actions">
           <LanguageToggle language={language} onLanguageChange={setLanguage} />
           <button
-            className="theme-toggle"
+            className="theme-toggle theme-icon"
             type="button"
             aria-pressed={nightMode}
+            aria-label={nightMode ? copy.lightMode : copy.darkMode}
+            title={nightMode ? copy.lightMode : copy.darkMode}
             onClick={() => setNightMode((enabled) => !enabled)}
           >
-            {nightMode ? copy.lightMode : copy.darkMode}
+            {nightMode ? (
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
+            ) : (
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" /></svg>
+            )}
           </button>
         </div>
       </header>
@@ -647,9 +658,12 @@ export default function App() {
           </section>
 
           {error && <p className="error-message" role="alert">{error}</p>}
-          <button className="check-button" disabled={!photos.aadhaar || !(photos.passbook || photos.marksheet)} onClick={check}>
+          <div className="check-bar">
+            <button className="check-button" disabled={!photos.aadhaar || !(photos.passbook || photos.marksheet)} onClick={check}>
             {copy.check}
           </button>
+            <p className="check-time">{copy.checkTime}</p>
+          </div>
         </>
       )}
 

@@ -1,4 +1,5 @@
 import base64
+import gzip
 import mimetypes
 from pathlib import Path
 
@@ -40,8 +41,17 @@ def resolve(path: str) -> Path | None:
     return target
 
 
-def respond(status: int, body: bytes, content_type: str, cache: str) -> dict:
+def respond(status: int, body: bytes, content_type: str, cache: str, compress: bool = False) -> dict:
     headers = {**SECURITY_HEADERS, "content-type": content_type, "cache-control": cache}
+    if compress and content_type.startswith(TEXT_TYPES) and len(body) > 1024:
+        headers["content-encoding"] = "gzip"
+        headers["vary"] = "accept-encoding"
+        return {
+            "statusCode": status,
+            "headers": headers,
+            "body": base64.b64encode(gzip.compress(body, 6)).decode("ascii"),
+            "isBase64Encoded": True,
+        }
     if content_type.startswith(TEXT_TYPES):
         return {"statusCode": status, "headers": headers, "body": body.decode("utf-8"), "isBase64Encoded": False}
     return {
@@ -64,4 +74,5 @@ def handler(event, context):
     if content_type.startswith("text/") or content_type == "application/javascript":
         content_type += "; charset=utf-8"
     cache = "public, max-age=31536000, immutable" if path.startswith("/assets/") else "no-cache"
-    return respond(200, target.read_bytes(), content_type, cache)
+    accepts = (event.get("headers") or {}).get("accept-encoding", "")
+    return respond(200, target.read_bytes(), content_type, cache, "gzip" in accepts)

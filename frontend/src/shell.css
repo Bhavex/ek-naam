@@ -373,3 +373,53 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+.theme-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 56px;
+  padding: 0;
+}
+
+.check-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  margin: 20px -12px 0;
+  padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
+  background: linear-gradient(to top, var(--glass-opaque) 70%, transparent);
+}
+
+.check-bar .check-button {
+  margin-top: 0;
+}
+
+.check-time {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+@media (hover: hover) {
+  .check-button:not(:disabled):hover,
+  .secondary-action:not(:disabled):hover,
+  .upload-button:hover,
+  .theme-toggle:hover,
+  .size-button:hover,
+  .contrast-button:hover,
+  .empty-preview-button:hover {
+    filter: brightness(1.06);
+    box-shadow: 0 6px 18px rgb(0 0 0 / 12%);
+  }
+
+  .site-footer a:hover,
+  .back-link:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
+:root[data-contrast="high"] .check-bar {
+  background: var(--glass-opaque);
+  border-top: 2px solid var(--glass-border);
+}
