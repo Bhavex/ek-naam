@@ -37,6 +37,13 @@ def engine(a, b):
         return None
 
 
+def engine_reasons(a, b):
+    try:
+        return [reason.value for reason in person_view(a, b)[1]]
+    except NotImplementedError:
+        return []
+
+
 def cashfree(row):
     return CASHFREE.get(row["cashfree_category"].strip().lower().replace(" ", "_"))
 
@@ -50,6 +57,7 @@ def main(path):
         "ek_naam": lambda r: engine(r["reference"], r["other"]),
     }
     scores = defaultdict(lambda: defaultdict(lambda: [0, 0]))
+    reason_score = [0, 0]
     for r in rows:
         for name, method in methods.items():
             got = method(r)
@@ -58,6 +66,10 @@ def main(path):
             for bucket in (r["category"], "all"):
                 scores[name][bucket][1] += 1
                 scores[name][bucket][0] += got == r["expected_person"]
+        expected_reason = r.get("expected_reason", "").strip()
+        if expected_reason:
+            reason_score[1] += 1
+            reason_score[0] += engine_reasons(r["reference"], r["other"]) == [expected_reason]
     categories = sorted({r["category"] for r in rows}) + ["all"]
     print("| method | " + " | ".join(categories) + " |")
     print("|---" * (len(categories) + 1) + "|")
@@ -67,6 +79,8 @@ def main(path):
             right, total = scores[name][c]
             cells.append(f"{right}/{total}" if total else "-")
         print(f"| {name} | " + " | ".join(cells) + " |")
+    if reason_score[1]:
+        print(f"\nEk Naam expected-reason checks: {reason_score[0]}/{reason_score[1]}")
 
 
 if __name__ == "__main__":

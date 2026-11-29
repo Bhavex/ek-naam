@@ -56,7 +56,7 @@ def test_too_large():
     assert status == 413
 
 
-def test_unbuilt_steps_return_501():
+def test_undecodable_image_is_bad_image():
     status, body = call(request())
-    assert status == 501
-    assert body["error"] == "not_built_yet"
+    assert status == 400
+    assert body["error"] == "bad_image"

@@ -23,13 +23,15 @@ class Reason(str, Enum):
     MISSING_PART = "missing_part"
     SCRIPT_DIFFERENCE = "script_difference"
     DIFFERENT_NAME = "different_name"
+    NEAR_MATCH_CHECK_ORIGINAL = "near_match_check_original"
     DOB_FORMAT = "dob_format"
     DOB_DIFFERENT = "dob_different"
+    DAY_MONTH_SWAPPED = "day_month_swapped"
 
 
 @dataclass
 class Verdict:
-    portal: Portal
+    portal: Portal | None
     person: Person
     reasons: list[Reason] = field(default_factory=list)
 
