@@ -96,6 +96,16 @@ export default function Shell() {
   const mainRef = useRef(null);
 
   useEffect(() => {
+    const url = import.meta.env.VITE_API_URL;
+    if (!url || import.meta.env.VITE_USE_MOCK === "true") return;
+    fetch(url, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ warm: true }),
+    }).catch(() => {});
+  }, []);
+
+  useEffect(() => {
     const onHash = () => {
       setRoute(routeFromHash());
       window.scrollTo(0, 0);
