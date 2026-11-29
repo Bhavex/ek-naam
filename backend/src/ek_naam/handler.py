@@ -8,6 +8,8 @@ from concurrent.futures import ThreadPoolExecutor
 from . import config
 from .engine import (
     DobStatus,
+    Person,
+    Reason,
     Verdict,
     combine_identity,
     compare_dob,
@@ -75,6 +77,15 @@ def _field_value(document: dict, field_name: str) -> str:
     return value if isinstance(value, str) else ""
 
 
+def _field_reading(document: dict, field_name: str) -> str | None:
+    fields = document.get("fields")
+    field = fields.get(field_name) if isinstance(fields, dict) else None
+    if not isinstance(field, dict):
+        return "confident"
+    reading = field.get("reading")
+    return reading if isinstance(reading, str) else None
+
+
 def compare(scheme: str, documents: list[dict]) -> list[dict]:
     reference = next(d for d in documents if d["type"] == "aadhaar")
     reference_name = _field_value(reference, "name")
@@ -86,7 +97,14 @@ def compare(scheme: str, documents: list[dict]) -> list[dict]:
             continue
 
         name = _field_value(document, "name")
-        name_person, name_reasons = person_view(reference_name, name)
+        if (
+            _field_reading(reference, "name") == "confident"
+            and _field_reading(document, "name") == "confident"
+        ):
+            name_person, name_reasons = person_view(reference_name, name)
+        else:
+            name_person = Person.UNCLEAR
+            name_reasons = [Reason.NEAR_MATCH_CHECK_ORIGINAL]
         name_portal = portal_view(reference_name, name)
         name_verdict = Verdict(name_portal, name_person, name_reasons)
         name_fix = fix_direction(scheme, document["type"], "name", name_verdict)

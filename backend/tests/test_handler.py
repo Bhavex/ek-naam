@@ -1,7 +1,7 @@
 import base64
 import json
 
-from ek_naam.handler import lambda_handler
+from ek_naam.handler import compare, lambda_handler
 
 IMAGE = base64.b64encode(b"\xff\xd8\xff\xe0fake-jpeg").decode()
 
@@ -60,3 +60,27 @@ def test_undecodable_image_is_bad_image():
     status, body = call(request())
     assert status == 400
     assert body["error"] == "bad_image"
+
+
+def test_low_confidence_name_cannot_be_classified_as_different_person():
+    documents = [
+        {
+            "type": "aadhaar",
+            "fields": {
+                "name": {"value": "Ravi Sharma", "reading": "confident"},
+                "dob": {"value": None, "reading": "check"},
+            },
+        },
+        {
+            "type": "marksheet",
+            "fields": {
+                "name": {"value": "Aman Gupta", "reading": "check"},
+                "dob": {"value": None, "reading": "check"},
+            },
+        },
+    ]
+
+    comparisons = compare("pm-usp-csss", documents)
+
+    assert comparisons[0]["person"] == "unclear"
+    assert comparisons[0]["reasons"] == ["near_match_check_original"]
