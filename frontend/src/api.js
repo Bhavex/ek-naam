@@ -47,6 +47,8 @@ function normalizeComparison(value) {
     document: typeof value.document === "string" ? value.document : null,
     field,
     portal,
+    reference: typeof value.reference === "string" ? value.reference : null,
+    value: typeof value.value === "string" ? value.value : null,
     reasons: Array.isArray(value.reasons)
       ? value.reasons.filter((reason) => typeof reason === "string")
       : [],
@@ -95,7 +97,8 @@ export function normalizeResponse(value) {
   };
 }
 
-function mockResponse(language) {
+async function mockResponse(language) {
+  await new Promise((r) => setTimeout(r, 1500));
   return normalizeResponse({
     checkId: "mock-check",
     scheme: "pm-usp-csss",
@@ -104,21 +107,21 @@ function mockResponse(language) {
       {
         type: "aadhaar",
         fields: {
-          name: { value: "Sample User", reading: "confident" },
+          name: { value: "Pooja Kumari", reading: "confident" },
           dob: { value: "2005-03-14", reading: "confident" },
         },
       },
       {
         type: "marksheet",
         fields: {
-          name: { value: "Sample User", reading: "check" },
+          name: { value: "Puja Kumari", reading: "confident" },
           dob: { value: "2005-03-14", reading: "confident" },
         },
       },
       {
         type: "passbook",
         fields: {
-          name: { value: "Sample User", reading: "confident" },
+          name: { value: "P. Kumari", reading: "check" },
         },
       },
     ],
@@ -126,24 +129,48 @@ function mockResponse(language) {
       {
         document: "marksheet",
         field: "name",
-        portal: null,
+        portal: "will_likely_fail",
         person: "same_person",
-        reasons: ["case_or_spacing"],
-        fix: null,
+        reasons: ["phonetic_variant"],
+        reference: "Pooja Kumari",
+        value: "Puja Kumari",
+        fix: {
+          change: "aadhaar",
+          source: "PM-USP CSSS FAQ Q15a",
+          binding: true,
+        },
       },
       {
         document: "marksheet",
         field: "dob",
         dob: "match",
         portal: "match",
+        reference: "2005-03-14",
+        value: "2005-03-14",
         reasons: [],
         fix: null,
+      },
+      {
+        document: "passbook",
+        field: "name",
+        portal: "will_likely_fail",
+        person: "unclear",
+        reasons: ["initial_only"],
+        reference: "Pooja Kumari",
+        value: "P. Kumari",
+        fix: {
+          change: "aadhaar",
+          source: "Sample suggestion",
+          binding: false,
+        },
       },
       {
         document: "passbook",
         field: "dob",
         dob: "not_printed",
         portal: null,
+        reference: "2005-03-14",
+        value: null,
         reasons: [],
         fix: null,
       },
