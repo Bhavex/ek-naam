@@ -335,6 +335,10 @@ export default function App() {
     typeof window.SpeechSynthesisUtterance === "function";
 
   useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
+
+  useEffect(() => {
     document.documentElement.dataset.theme = nightMode ? "dark" : "light";
     return () => {
       delete document.documentElement.dataset.theme;
