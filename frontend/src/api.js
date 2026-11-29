@@ -26,7 +26,7 @@ function normalizeField(value) {
   if (!isRecord(value)) return null;
   return {
     value: typeof value.value === "string" ? value.value : null,
-    reading: value.reading === "confident" || value.reading === "check" ? value.reading : null,
+    reading: ["confident", "check", "typed"].includes(value.reading) ? value.reading : null,
   };
 }
 
@@ -72,7 +72,7 @@ function normalizeComparison(value) {
       ? value.person
       : null;
   } else if (field === "dob") {
-    comparison.dob = ["match", "different", "not_printed", "unreadable", "missing"].includes(value.dob)
+    comparison.dob = ["match", "different", "year_only", "not_printed", "unreadable", "missing"].includes(value.dob)
       ? value.dob
       : null;
   }
@@ -90,7 +90,6 @@ export function normalizeResponse(value) {
 
   const explanation = isRecord(value.explanation) ? value.explanation : {};
 
-  // TODO: Normalize per-document identity once its response shape is confirmed.
   return {
     checkId: typeof value.checkId === "string" ? value.checkId : null,
     scheme: typeof value.scheme === "string" ? value.scheme : null,
@@ -144,7 +143,7 @@ async function mockResponse(language, signal) {
         type: "marksheet",
         fields: {
           name: { value: "Puja Kumari", reading: "confident" },
-          dob: { value: "2005-03-14", reading: "confident" },
+          dob: { value: "2005-03-14", reading: "typed" },
         },
       },
       {
@@ -180,6 +179,16 @@ async function mockResponse(language, signal) {
         fix: null,
       },
       {
+        document: "marksheet",
+        field: "dob",
+        dob: "year_only",
+        portal: null,
+        reference: "2005-03-14",
+        value: "2005",
+        reasons: [],
+        fix: null,
+      },
+      {
         document: "passbook",
         field: "name",
         portal: "will_likely_fail",
@@ -207,7 +216,6 @@ async function mockResponse(language, signal) {
     explanation: {
       language,
       text: language === "hi" ? "यह एक नमूना जाँच है।" : "This is a sample check.",
-      audio: "",
     },
     expiresAt: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
   });
