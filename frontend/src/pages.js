@@ -8,6 +8,17 @@ export const SHELL = {
     larger: "Larger text",
     contrast: "High contrast",
     home: "Check documents",
+    how: "How it works",
+    help: "Official help",
+    menu: "Menu",
+    close: "Close menu",
+    settings: "Settings",
+    language: "Language",
+    theme: "Theme",
+    light: "Light",
+    dark: "Dark",
+    on: "On",
+    off: "Off",
     faq: "FAQ",
     privacy: "Privacy",
     helpTitle: "Official help",
@@ -23,6 +34,8 @@ export const SHELL = {
     titles: {
       home: "Ek Naam: check your scholarship documents",
       faq: "FAQ | Ek Naam",
+      how: "How it works | Ek Naam",
+      help: "Official help | Ek Naam",
       privacy: "Privacy | Ek Naam",
       notFound: "Page not found | Ek Naam",
     },
@@ -36,6 +49,17 @@ export const SHELL = {
     larger: "बड़े अक्षर",
     contrast: "हाई कंट्रास्ट",
     home: "दस्तावेज़ जाँचें",
+    how: "यह कैसे काम करता है",
+    help: "आधिकारिक मदद",
+    menu: "मेन्यू",
+    close: "मेन्यू बंद करें",
+    settings: "सेटिंग्स",
+    language: "भाषा",
+    theme: "थीम",
+    light: "लाइट",
+    dark: "डार्क",
+    on: "चालू",
+    off: "बंद",
     faq: "सवाल-जवाब",
     privacy: "गोपनीयता",
     helpTitle: "आधिकारिक मदद",
@@ -51,6 +75,8 @@ export const SHELL = {
     titles: {
       home: "एक नाम: छात्रवृत्ति दस्तावेज़ों की जाँच",
       faq: "सवाल-जवाब | एक नाम",
+      how: "यह कैसे काम करता है | एक नाम",
+      help: "आधिकारिक मदद | एक नाम",
       privacy: "गोपनीयता | एक नाम",
       notFound: "पेज नहीं मिला | एक नाम",
     },
@@ -177,6 +203,68 @@ export const PRIVACY = {
         h: "सुनें और फ़ॉन्ट",
         p: "\"सुनें\" आपके फ़ोन की अपनी आवाज़ इस्तेमाल करता है, इसलिए टेक्स्ट कहीं नहीं भेजा जाता। फ़ॉन्ट Google Fonts से लोड होते हैं, जो इन्हें इस्तेमाल करने वाली किसी भी वेबसाइट की तरह आपका IP पता देख सकता है।",
       },
+    ],
+  },
+};
+
+export const HOW = {
+  en: {
+    title: "How it works",
+    steps: [
+      {
+        h: "Add your photos",
+        p: "Take or choose photos of your Aadhaar and your Class 12 marksheet or bank passbook. Use a masked Aadhaar that shows only the last 4 digits.",
+      },
+      {
+        h: "We read and compare",
+        p: "Ek Naam reads the name and date of birth on each document and compares them with your Aadhaar, the way a scholarship portal does. It also checks whether a difference still looks like the same person.",
+      },
+      {
+        h: "Fix before you apply",
+        p: "You see which document will likely fail and one clear step to fix it, with its source. Tap Listen to hear it in Hindi or English.",
+      },
+    ],
+    note: "It takes about 15 seconds. Your photos are never stored.",
+  },
+  hi: {
+    title: "यह कैसे काम करता है",
+    steps: [
+      {
+        h: "अपनी फ़ोटो जोड़ें",
+        p: "अपने आधार और कक्षा 12 की मार्कशीट या बैंक पासबुक की फ़ोटो लें या चुनें। ऐसा मास्क्ड आधार इस्तेमाल करें जिसमें केवल आखिरी 4 अंक दिखें।",
+      },
+      {
+        h: "हम पढ़ते और मिलाते हैं",
+        p: "एक नाम हर दस्तावेज़ पर नाम और जन्मतिथि पढ़ता है और उन्हें आपके आधार से मिलाता है, जैसे छात्रवृत्ति पोर्टल करता है। यह भी देखता है कि अंतर होने पर भी व्यक्ति एक ही लगता है या नहीं।",
+      },
+      {
+        h: "आवेदन से पहले ठीक करें",
+        p: "आप देखते हैं कि कौन सा दस्तावेज़ रिजेक्ट हो सकता है और उसे ठीक करने का एक साफ़ कदम, उसके स्रोत के साथ। इसे हिंदी या अंग्रेज़ी में सुनने के लिए सुनें दबाएँ।",
+      },
+    ],
+    note: "इसमें लगभग 15 सेकंड लगते हैं। आपकी फ़ोटो कभी सेव नहीं होती।",
+  },
+};
+
+export const HELP = {
+  en: {
+    title: "Official help",
+    intro: "Ek Naam is a student project. For corrections and application problems, contact the official services.",
+    items: [
+      { h: "Aadhaar corrections", p: "UIDAI helpline 1947, or visit an Aadhaar Seva Kendra.", href: "tel:1947", link: "Call 1947" },
+      { h: "Scholarship applications", p: "National Scholarship Portal helpdesk.", href: "https://scholarships.gov.in", link: "Open scholarships.gov.in" },
+      { h: "Bank passbook name", p: "Visit your bank branch with your Aadhaar to update the account-holder name." },
+      { h: "Marksheet corrections", p: "Contact your school, which applies to the board on your behalf." },
+    ],
+  },
+  hi: {
+    title: "आधिकारिक मदद",
+    intro: "एक नाम एक छात्र प्रोजेक्ट है। सुधार और आवेदन से जुड़ी समस्याओं के लिए आधिकारिक सेवाओं से संपर्क करें।",
+    items: [
+      { h: "आधार में सुधार", p: "UIDAI हेल्पलाइन 1947, या किसी आधार सेवा केंद्र पर जाएँ।", href: "tel:1947", link: "1947 पर कॉल करें" },
+      { h: "छात्रवृत्ति आवेदन", p: "राष्ट्रीय छात्रवृत्ति पोर्टल हेल्पडेस्क।", href: "https://scholarships.gov.in", link: "scholarships.gov.in खोलें" },
+      { h: "बैंक पासबुक पर नाम", p: "खाताधारक का नाम अपडेट करवाने के लिए अपने आधार के साथ बैंक शाखा जाएँ।" },
+      { h: "मार्कशीट में सुधार", p: "अपने स्कूल से संपर्क करें, स्कूल आपकी ओर से बोर्ड को आवेदन भेजता है।" },
     ],
   },
 };

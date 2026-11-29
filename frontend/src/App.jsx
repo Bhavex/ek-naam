@@ -25,9 +25,10 @@ const ERROR_STRING_KEYS = {
 
 const COPY = {
   en: {
-    intro: "Will your scholarship form get rejected over a spelling? Check the name and date of birth on your Aadhaar, marksheet and bank passbook before you apply.",
+    headline: "Will your scholarship form get rejected over a spelling?",
+    intro: "Check the name and birth date on your Aadhaar, marksheet and bank passbook before you apply.",
     privacy: "Photos are not stored. Your result is kept for one hour.",
-    optional: "Add your Aadhaar and at least one more document: bank passbook or Class 12 marksheet.",
+    optional: "Add your Aadhaar and at least one of the other two.",
     camera: "Take photo",
     gallery: "Choose from gallery",
     remove: "Remove photo",
@@ -99,9 +100,9 @@ const COPY = {
     stop: "Stop",
     audioUnavailable: "Audio isn't available in this language on your phone",
     required: "Required",
-    optionalBadge: "Optional",
+    optionalBadge: "Any one",
     uploaded: "uploaded",
-    uploadProgress: (count) => `${count} of 3 uploaded`,
+    uploadProgress: (count) => `${count} of 3 added`,
     aadhaarHint: "Upload masked Aadhaar (only last 4 digits visible)",
     invalidAadhaarPhoto: "This doesn't look like an Aadhaar card, try again.",
     darkMode: "Dark mode",
@@ -113,9 +114,10 @@ const COPY = {
     language: "Language",
   },
   hi: {
-    intro: "क्या एक स्पेलिंग की वजह से आपका स्कॉलरशिप फ़ॉर्म रिजेक्ट होगा? आवेदन से पहले अपने आधार, मार्कशीट और बैंक पासबुक पर नाम और जन्मतिथि मिलाएँ।",
+    headline: "क्या एक स्पेलिंग की वजह से आपका स्कॉलरशिप फ़ॉर्म रिजेक्ट होगा?",
+    intro: "आवेदन से पहले अपने आधार, मार्कशीट और बैंक पासबुक पर नाम और जन्मतिथि मिलाएँ।",
     privacy: "फ़ोटो सेव नहीं की जातीं। आपका नतीजा एक घंटे तक रखा जाता है।",
-    optional: "आधार कार्ड और कम से कम एक और दस्तावेज़ जोड़ें: बैंक पासबुक या कक्षा 12 की मार्कशीट।",
+    optional: "आधार और बाकी दो में से कम से कम एक जोड़ें।",
     camera: "फ़ोटो लें",
     gallery: "गैलरी से चुनें",
     remove: "फ़ोटो हटाएँ",
@@ -187,9 +189,9 @@ const COPY = {
     stop: "बंद करें",
     audioUnavailable: "आपके फ़ोन पर इस भाषा के लिए ऑडियो उपलब्ध नहीं है",
     required: "ज़रूरी",
-    optionalBadge: "वैकल्पिक",
+    optionalBadge: "कोई एक",
     uploaded: "अपलोड हुआ",
-    uploadProgress: (count) => `3 में से ${count} दस्तावेज़ अपलोड`,
+    uploadProgress: (count) => `3 में से ${count} जोड़े गए`,
     aadhaarHint: "मास्क किया हुआ आधार कार्ड अपलोड करें (केवल आख़िरी 4 अंक दिखें)",
     invalidAadhaarPhoto: "यह आधार कार्ड जैसा नहीं लग रहा है, कृपया फिर से कोशिश करें।",
     darkMode: "डार्क मोड",
@@ -312,9 +314,8 @@ function LanguageToggle({ language, onLanguageChange }) {
   );
 }
 
-export default function App() {
+export default function App({ language = "hi", nightMode = false }) {
   const [photos, setPhotos] = useState({});
-  const [language, setLanguage] = useState("hi");
   const [result, setResult] = useState(null);
   const [resultLanguage, setResultLanguage] = useState(null);
   const [error, setError] = useState("");
@@ -322,7 +323,6 @@ export default function App() {
   const [checkErrorDocument, setCheckErrorDocument] = useState(null);
   const [screen, setScreen] = useState("photos");
   const [progressIndex, setProgressIndex] = useState(0);
-  const [nightMode, setNightMode] = useState(false);
   const [expandedFix, setExpandedFix] = useState(null);
   const [speechState, setSpeechState] = useState("idle");
   const [speechUnavailable, setSpeechUnavailable] = useState(false);
@@ -558,40 +558,17 @@ export default function App() {
 
   return (
     <main className="app-shell">
-      <header className="app-header">
-        <div>
-          <h1>Ek Naam</h1>
+      {screen === "photos" && (
+        <header className="app-header app-header-compact">
+          <h1 className="app-headline">{copy.headline}</h1>
           <p className="intro">{copy.intro}</p>
-        </div>
-        <div className="header-actions">
-          <LanguageToggle language={language} onLanguageChange={setLanguage} />
-          <button
-            className="theme-toggle theme-icon"
-            type="button"
-            aria-pressed={nightMode}
-            aria-label={nightMode ? copy.lightMode : copy.darkMode}
-            title={nightMode ? copy.lightMode : copy.darkMode}
-            onClick={() => setNightMode((enabled) => !enabled)}
-          >
-            {nightMode ? (
-              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
-            ) : (
-              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" /></svg>
-            )}
-          </button>
-        </div>
-      </header>
+        </header>
+      )}
 
       {screen === "photos" && (
         <>
-          <section className="privacy-notice" aria-label="Privacy notice">
-            <span className="privacy-icon" aria-hidden="true">✓</span>
-            <p>{copy.privacy}</p>
-          </section>
-
-          <p className="optional-note">{copy.optional}</p>
-          <p className="upload-progress" role="status" aria-live="polite">
-            {copy.uploadProgress(uploadedCount)}
+          <p className="optional-note" role="status" aria-live="polite">
+            {copy.optional} <strong>{copy.uploadProgress(uploadedCount)}</strong>
           </p>
 
           <section className="photo-grid" aria-label="Document photos">
