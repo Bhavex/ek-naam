@@ -28,3 +28,8 @@ def test_match(reference, other):
 )
 def test_will_likely_fail(reference, other):
     assert portal_view(reference, other) is Portal.WILL_LIKELY_FAIL
+
+
+def test_oversized_name_is_never_reported_as_portal_match():
+    oversized = "A" * 513
+    assert portal_view(oversized, oversized) is Portal.WILL_LIKELY_FAIL
