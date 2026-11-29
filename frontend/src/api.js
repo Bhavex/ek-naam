@@ -6,6 +6,18 @@ const ERROR_MESSAGES = {
   502: "The checking service is temporarily unavailable. Please try again.",
 };
 
+let activeCheckController = null;
+
+function createCheckError(message, code) {
+  const error = new Error(message);
+  error.code = code;
+  return error;
+}
+
+export function cancelCurrentCheck() {
+  activeCheckController?.abort();
+}
+
 function isRecord(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
@@ -70,7 +82,10 @@ function normalizeComparison(value) {
 
 export function normalizeResponse(value) {
   if (!isRecord(value)) {
-    throw new Error("The service returned an unexpected response. Please try again.");
+    throw createCheckError(
+      "The service returned an unexpected response. Please try again.",
+      "UNREADABLE_RESPONSE"
+    );
   }
 
   const explanation = isRecord(value.explanation) ? value.explanation : {};
@@ -97,8 +112,22 @@ export function normalizeResponse(value) {
   };
 }
 
-async function mockResponse(language) {
-  await new Promise((r) => setTimeout(r, 1500));
+async function mockResponse(language, signal) {
+  await new Promise((resolve, reject) => {
+    const timerId = setTimeout(() => {
+      signal.removeEventListener("abort", onAbort);
+      resolve();
+    }, 1500);
+    function onAbort() {
+      clearTimeout(timerId);
+      reject(createCheckError("This check was cancelled.", "CANCELLED"));
+    }
+    if (signal.aborted) {
+      onAbort();
+    } else {
+      signal.addEventListener("abort", onAbort, { once: true });
+    }
+  });
   return normalizeResponse({
     checkId: "mock-check",
     scheme: "pm-usp-csss",
@@ -188,17 +217,35 @@ function errorMessageForStatus(status) {
   return ERROR_MESSAGES[status] || "The service couldn't check these documents. Please try again.";
 }
 
-export async function runCheck({ language, documents }) {
-  if (import.meta.env.VITE_USE_MOCK === "true") {
-    return mockResponse(language);
-  }
+function errorCodeForStatus(status) {
+  return [400, 413, 502].includes(status) ? `HTTP_${status}` : "HTTP_ERROR";
+}
 
-  if (!import.meta.env.VITE_API_URL) {
-    throw new Error("The checking service isn't configured. Please try again later.");
+export async function runCheck({ language, documents }) {
+  const useMock = import.meta.env.VITE_USE_MOCK === "true";
+  if (!useMock && !import.meta.env.VITE_API_URL) {
+    throw createCheckError(
+      "The checking service isn't configured. Please try again later.",
+      "CONFIGURATION_ERROR"
+    );
   }
 
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  activeCheckController = controller;
+
+  if (useMock) {
+    try {
+      return await mockResponse(language, controller.signal);
+    } finally {
+      if (activeCheckController === controller) activeCheckController = null;
+    }
+  }
+
+  let timedOut = false;
+  const timeoutId = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, REQUEST_TIMEOUT_MS);
 
   try {
     let response;
@@ -210,10 +257,16 @@ export async function runCheck({ language, documents }) {
         signal: controller.signal,
       });
     } catch (error) {
-      if (controller.signal.aborted || error?.name === "AbortError") {
-        throw new Error("This is taking longer than expected. Please try again.");
+      if (timedOut) {
+        throw createCheckError("This is taking longer than expected. Please try again.", "TIMEOUT");
       }
-      throw new Error("Couldn't connect to the checking service. Check your connection and try again.");
+      if (controller.signal.aborted || error?.name === "AbortError") {
+        throw createCheckError("This check was cancelled.", "CANCELLED");
+      }
+      throw createCheckError(
+        "Couldn't connect to the checking service. Check your connection and try again.",
+        "NETWORK_ERROR"
+      );
     }
 
     if (!response.ok) {
@@ -221,27 +274,38 @@ export async function runCheck({ language, documents }) {
       try {
         errorBody = await response.json();
       } catch (error) {
+        if (timedOut) {
+          throw createCheckError("This is taking longer than expected. Please try again.", "TIMEOUT");
+        }
         if (controller.signal.aborted || error?.name === "AbortError") {
-          throw new Error("This is taking longer than expected. Please try again.");
+          throw createCheckError("This check was cancelled.", "CANCELLED");
         }
       }
+      const code = errorCodeForStatus(response.status);
       if (typeof errorBody?.message === "string" && errorBody.message.trim()) {
-        throw new Error(errorBody.message);
+        throw createCheckError(errorBody.message, code);
       }
-      throw new Error(errorMessageForStatus(response.status));
+      throw createCheckError(errorMessageForStatus(response.status), code);
     }
 
     let body;
     try {
       body = await response.json();
     } catch (error) {
-      if (controller.signal.aborted || error?.name === "AbortError") {
-        throw new Error("This is taking longer than expected. Please try again.");
+      if (timedOut) {
+        throw createCheckError("This is taking longer than expected. Please try again.", "TIMEOUT");
       }
-      throw new Error("The checking service returned a response we couldn't read. Please try again.");
+      if (controller.signal.aborted || error?.name === "AbortError") {
+        throw createCheckError("This check was cancelled.", "CANCELLED");
+      }
+      throw createCheckError(
+        "The checking service returned a response we couldn't read. Please try again.",
+        "UNREADABLE_RESPONSE"
+      );
     }
     return normalizeResponse(body);
   } finally {
     clearTimeout(timeoutId);
+    if (activeCheckController === controller) activeCheckController = null;
   }
 }

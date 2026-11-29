@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getPhotoDimensions, shrinkPhoto } from "./shrink.js";
-import { runCheck } from "./api.js";
+import { cancelCurrentCheck, runCheck } from "./api.js";
+import { STRINGS } from "./strings.js";
 import "./App.css";
 
 const MIN_AADHAAR_IMAGE_RATIO = 1.15;
@@ -12,6 +13,15 @@ const SLOTS = [
   { type: "marksheet", label: { en: "Class 12 marksheet", hi: "कक्षा 12 की मार्कशीट" } },
 ];
 
+const ERROR_STRING_KEYS = {
+  TIMEOUT: "timeout",
+  NETWORK_ERROR: "network",
+  HTTP_400: "badRequest",
+  HTTP_413: "tooLarge",
+  HTTP_502: "serviceUnavailable",
+  UNREADABLE_RESPONSE: "unreadableResponse",
+};
+
 const COPY = {
   en: {
     intro: "Check that the details on your documents match before you apply.",
@@ -22,6 +32,17 @@ const COPY = {
     remove: "Remove photo",
     check: "Check my documents",
     retry: "Try again",
+    backToPhotos: "Back to photos",
+    cancel: "Cancel",
+    startOver: "Start over",
+    checkingTitle: "Checking your documents",
+    checkingSteps: [
+      "Reading your documents",
+      "Comparing names",
+      "Comparing dates of birth",
+    ],
+    errorTitle: "We couldn't check your documents",
+    resultsTitle: "Results",
     required: "Required",
     optionalBadge: "Optional",
     uploaded: "uploaded",
@@ -30,14 +51,8 @@ const COPY = {
     invalidAadhaarPhoto: "This doesn't look like an Aadhaar card, try again.",
     darkMode: "Dark mode",
     lightMode: "Light mode",
-    checking: "Checking…",
     timeoutNote: "This can take up to 45 seconds.",
     missingAadhaar: "Please add your Aadhaar photo before checking.",
-    progress: [
-      "Preparing your photos…",
-      "Sending them for checking…",
-      "Comparing document details…",
-    ],
     invalidImage: "Please choose an image file.",
     preview: "photo preview",
     language: "Language",
@@ -51,6 +66,17 @@ const COPY = {
     remove: "फ़ोटो हटाएँ",
     check: "दस्तावेज़ जाँचें",
     retry: "फिर से कोशिश करें",
+    backToPhotos: "फ़ोटो पर वापस जाएँ",
+    cancel: "रद्द करें",
+    startOver: "फिर से शुरू करें",
+    checkingTitle: "आपके दस्तावेज़ जाँचे जा रहे हैं",
+    checkingSteps: [
+      "आपके दस्तावेज़ पढ़े जा रहे हैं",
+      "नामों की तुलना हो रही है",
+      "जन्मतिथियों की तुलना हो रही है",
+    ],
+    errorTitle: "आपके दस्तावेज़ों की जाँच नहीं हो सकी",
+    resultsTitle: "नतीजे",
     required: "ज़रूरी",
     optionalBadge: "वैकल्पिक",
     uploaded: "अपलोड हुआ",
@@ -59,14 +85,8 @@ const COPY = {
     invalidAadhaarPhoto: "यह आधार कार्ड जैसा नहीं लग रहा है, कृपया फिर से कोशिश करें।",
     darkMode: "डार्क मोड",
     lightMode: "लाइट मोड",
-    checking: "जाँच हो रही है…",
     timeoutNote: "इसमें 45 सेकंड तक लग सकते हैं।",
     missingAadhaar: "जाँच से पहले आधार कार्ड की फ़ोटो जोड़ें।",
-    progress: [
-      "फ़ोटो तैयार की जा रही हैं…",
-      "जाँच के लिए भेजी जा रही हैं…",
-      "दस्तावेज़ों की जानकारी मिलाई जा रही है…",
-    ],
     invalidImage: "कृपया इमेज फ़ाइल चुनें।",
     preview: "फ़ोटो का पूर्वावलोकन",
     language: "भाषा",
@@ -78,10 +98,12 @@ export default function App() {
   const [language, setLanguage] = useState("hi");
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
-  const [canRetryCheck, setCanRetryCheck] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [checkErrorKey, setCheckErrorKey] = useState(null);
+  const [screen, setScreen] = useState("photos");
   const [progressIndex, setProgressIndex] = useState(0);
   const [nightMode, setNightMode] = useState(false);
+  const requestIdRef = useRef(0);
+  const requestInFlightRef = useRef(false);
   const copy = COPY[language];
   const uploadedCount = SLOTS.filter((slot) => photos[slot.type]).length;
 
@@ -93,13 +115,13 @@ export default function App() {
   }, [nightMode]);
 
   useEffect(() => {
-    if (!busy) return undefined;
+    if (screen !== "checking") return undefined;
     setProgressIndex(0);
     const intervalId = setInterval(() => {
-      setProgressIndex((index) => (index + 1) % copy.progress.length);
+      setProgressIndex((index) => (index + 1) % copy.checkingSteps.length);
     }, 5000);
     return () => clearInterval(intervalId);
-  }, [busy, copy.progress.length]);
+  }, [screen, copy.checkingSteps.length]);
 
   async function pick(type, file) {
     try {
@@ -137,7 +159,7 @@ export default function App() {
     if (!file) return;
     clearPhoto(type);
     setError("");
-    setCanRetryCheck(false);
+    setCheckErrorKey(null);
     if (!file.type.startsWith("image/")) {
       setError(copy.invalidImage);
       return;
@@ -148,29 +170,57 @@ export default function App() {
   function removePhoto(type) {
     clearPhoto(type);
     setError("");
-    setCanRetryCheck(false);
+    setCheckErrorKey(null);
   }
 
   async function check() {
+    if (requestInFlightRef.current) return;
     if (!photos.aadhaar) {
-      setCanRetryCheck(false);
       setError(copy.missingAadhaar);
       return;
     }
-    setBusy(true);
+    requestInFlightRef.current = true;
+    const requestId = ++requestIdRef.current;
+    setScreen("checking");
     setError("");
-    setCanRetryCheck(false);
+    setCheckErrorKey(null);
     setResult(null);
     try {
       const documents = Object.entries(photos).map(([type, p]) => ({ type, image: p.base64 }));
-      setResult(await runCheck({ language, documents }));
-      setPhotos({});
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Something went wrong. Please try again.");
-      setCanRetryCheck(true);
+      const response = await runCheck({ language, documents });
+      if (requestId !== requestIdRef.current) return;
+      setResult(response);
+      setScreen("results");
+    } catch (checkError) {
+      if (requestId !== requestIdRef.current || checkError?.code === "CANCELLED") return;
+      setCheckErrorKey(ERROR_STRING_KEYS[checkError?.code] || "generic");
+      setScreen("error");
     } finally {
-      setBusy(false);
+      if (requestId === requestIdRef.current) requestInFlightRef.current = false;
     }
+  }
+
+  function cancelCheck() {
+    requestIdRef.current += 1;
+    requestInFlightRef.current = false;
+    cancelCurrentCheck();
+    setError("");
+    setCheckErrorKey(null);
+    setScreen("photos");
+  }
+
+  function backToPhotos() {
+    setError("");
+    setCheckErrorKey(null);
+    setScreen("photos");
+  }
+
+  function startOver() {
+    setPhotos({});
+    setResult(null);
+    setError("");
+    setCheckErrorKey(null);
+    setScreen("photos");
   }
 
   return (
@@ -199,89 +249,134 @@ export default function App() {
         </div>
       </header>
 
-      <section className="privacy-notice" aria-label="Privacy notice">
-        <span className="privacy-icon" aria-hidden="true">✓</span>
-        <p>{copy.privacy}</p>
-      </section>
+      {screen === "photos" && (
+        <>
+          <section className="privacy-notice" aria-label="Privacy notice">
+            <span className="privacy-icon" aria-hidden="true">✓</span>
+            <p>{copy.privacy}</p>
+          </section>
 
-      <p className="optional-note">{copy.optional}</p>
-      <p className="upload-progress" role="status" aria-live="polite">
-        {copy.uploadProgress(uploadedCount)}
-      </p>
+          <p className="optional-note">{copy.optional}</p>
+          <p className="upload-progress" role="status" aria-live="polite">
+            {copy.uploadProgress(uploadedCount)}
+          </p>
 
-      <section className="photo-grid" aria-label="Document photos">
-        {SLOTS.map((slot) => {
-          const photo = photos[slot.type];
-          return (
-            <article className="photo-card" key={slot.type}>
-              <div className="card-heading">
-                <h2>{slot.label[language]}</h2>
-                <div className="card-status">
-                  {photo && <span className="uploaded-check" role="img" aria-label={copy.uploaded}>✓</span>}
-                  {slot.type === "aadhaar" ? (
-                    <span className="required-badge">{copy.required}</span>
+          <section className="photo-grid" aria-label="Document photos">
+            {SLOTS.map((slot) => {
+              const photo = photos[slot.type];
+              return (
+                <article className="photo-card" key={slot.type}>
+                  <div className="card-heading">
+                    <h2>{slot.label[language]}</h2>
+                    <div className="card-status">
+                      {photo && <span className="uploaded-check" role="img" aria-label={copy.uploaded}>✓</span>}
+                      {slot.type === "aadhaar" ? (
+                        <span className="required-badge">{copy.required}</span>
+                      ) : (
+                        <span className="optional-badge">{copy.optionalBadge}</span>
+                      )}
+                    </div>
+                  </div>
+                  {photo ? (
+                    <div className="photo-preview">
+                      <img
+                        src={`data:image/jpeg;base64,${photo.base64}`}
+                        alt={`${slot.label[language]} ${copy.preview}`}
+                      />
+                    </div>
                   ) : (
-                    <span className="optional-badge">{copy.optionalBadge}</span>
+                    <div className="empty-preview" aria-hidden="true">
+                      <span>＋</span>
+                    </div>
                   )}
-                </div>
-              </div>
-              {photo ? (
-                <div className="photo-preview">
-                  <img
-                    src={`data:image/jpeg;base64,${photo.base64}`}
-                    alt={`${slot.label[language]} ${copy.preview}`}
-                  />
-                </div>
-              ) : (
-                <div className="empty-preview" aria-hidden="true">
-                  <span>＋</span>
-                </div>
-              )}
-              <div className="upload-actions">
-                <label className="upload-button upload-button-primary">
-                  <span>{copy.camera}</span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    capture="environment"
-                    onChange={(event) => handleFileChange(slot.type, event)}
-                  />
-                </label>
-                <label className="upload-button upload-button-secondary">
-                  <span>{copy.gallery}</span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={(event) => handleFileChange(slot.type, event)}
-                  />
-                </label>
-              </div>
-              {slot.type === "aadhaar" && <p className="card-hint">{copy.aadhaarHint}</p>}
-              {photo && (
-                <button className="remove-button" type="button" onClick={() => removePhoto(slot.type)}>
-                  {copy.remove}
-                </button>
-              )}
-            </article>
-          );
-        })}
-      </section>
+                  <div className="upload-actions">
+                    <label className="upload-button upload-button-primary">
+                      <span>{copy.camera}</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        capture="environment"
+                        onChange={(event) => handleFileChange(slot.type, event)}
+                      />
+                    </label>
+                    <label className="upload-button upload-button-secondary">
+                      <span>{copy.gallery}</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={(event) => handleFileChange(slot.type, event)}
+                      />
+                    </label>
+                  </div>
+                  {slot.type === "aadhaar" && <p className="card-hint">{copy.aadhaarHint}</p>}
+                  {photo && (
+                    <button className="remove-button" type="button" onClick={() => removePhoto(slot.type)}>
+                      {copy.remove}
+                    </button>
+                  )}
+                </article>
+              );
+            })}
+          </section>
 
-      {busy && (
-        <section className="checking-panel" role="status" aria-live="polite">
-          <span className="spinner" aria-hidden="true" />
-          <div>
-            <h2>{copy.checking}</h2>
-            <p>{copy.progress[progressIndex]}</p>
-            <p className="checking-time-note">{copy.timeoutNote}</p>
+          {error && <p className="error-message" role="alert">{error}</p>}
+          <button className="check-button" disabled={!photos.aadhaar} onClick={check}>
+            {copy.check}
+          </button>
+        </>
+      )}
+
+      {screen === "checking" && (
+        <section className="checking-screen">
+          <div className="checking-panel" role="status" aria-live="polite">
+            <span className="spinner" aria-hidden="true" />
+            <div className="checking-content">
+              <h2>{copy.checkingTitle}</h2>
+              <ol className="checking-status-list">
+                {copy.checkingSteps.map((step, index) => (
+                  <li
+                    className={index === progressIndex ? "checking-status-current" : ""}
+                    aria-current={index === progressIndex ? "step" : undefined}
+                    key={step}
+                  >
+                    <span className="checking-status-dot" aria-hidden="true" />
+                    <span>{step}</span>
+                  </li>
+                ))}
+              </ol>
+              <p className="checking-time-note">{copy.timeoutNote}</p>
+            </div>
+          </div>
+          <button className="secondary-action" type="button" onClick={cancelCheck}>
+            {copy.cancel}
+          </button>
+        </section>
+      )}
+
+      {screen === "error" && (
+        <section className="error-screen" role="alert">
+          <h2>{copy.errorTitle}</h2>
+          <p>{STRINGS[language].errors[checkErrorKey] || STRINGS[language].errors.generic}</p>
+          <div className="screen-actions">
+            <button className="check-button" type="button" onClick={check}>
+              {copy.retry}
+            </button>
+            <button className="secondary-action" type="button" onClick={backToPhotos}>
+              {copy.backToPhotos}
+            </button>
           </div>
         </section>
       )}
-      {error && <p className="error-message" role="alert">{error}</p>}
-      <button className="check-button" disabled={!photos.aadhaar || busy} onClick={check}>
-        {busy ? copy.checking : canRetryCheck ? copy.retry : copy.check}
-      </button>
-      {result && <pre className="result-debug">{JSON.stringify(result.comparisons, null, 2)}</pre>}
+
+      {screen === "results" && (
+        <section className="results-screen">
+          <h2>{copy.resultsTitle}</h2>
+          <pre className="result-debug">{JSON.stringify(result?.comparisons || [], null, 2)}</pre>
+          <button className="check-button" type="button" onClick={startOver}>
+            {copy.startOver}
+          </button>
+        </section>
+      )}
     </main>
   );
 }
