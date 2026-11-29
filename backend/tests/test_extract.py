@@ -70,3 +70,26 @@ def test_one_weak_word_flags_the_value():
     }
     got = pick_fields("marksheet", [line])
     assert got["name"]["reading"] == "check"
+
+
+def test_garbage_name_is_dropped_not_guessed():
+    got = pick_fields("marksheet", lines("Candidate's Name : A se fA y ae"))
+    assert got["name"]["value"] is None
+
+
+def test_honorific_is_kept():
+    got = pick_fields("passbook", lines("Account Holder : Mr. Ankit Sharma"))
+    assert got["name"]["value"] == "Mr. Ankit Sharma"
+
+
+def test_garbled_label_still_finds_the_value():
+    got = pick_fields("passbook", lines("= Holder : Mr. Ankit Sharma", "Branch : Sample Branch"))
+    assert got["name"]["value"] == "Mr. Ankit Sharma"
+
+
+def test_caps_name_found_without_label():
+    got = pick_fields(
+        "marksheet",
+        lines("SAMPLE STATE BOARD OF SECONDARY EDUCATION", "MOHAMMAD IMRAN KHAN", "Subject Max Marks"),
+    )
+    assert got["name"]["value"] == "MOHAMMAD IMRAN KHAN"
