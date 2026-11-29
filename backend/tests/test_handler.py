@@ -44,7 +44,7 @@ def test_duplicate_document():
 
 
 def test_bad_image():
-    docs = [{"type": "aadhaar", "image": "not base64!!"}]
+    docs = [{"type": "aadhaar", "image": "not base64!!"}, {"type": "marksheet", "image": IMAGE}]
     status, body = call(request(documents=docs))
     assert status == 400
     assert body["error"] == "bad_image"
@@ -91,3 +91,9 @@ def test_warmup_returns_204_without_reading():
 
     response = handler.lambda_handler({"body": '{"warm": true}'}, None)
     assert response["statusCode"] == 204
+
+
+def test_aadhaar_alone_has_nothing_to_compare():
+    status, body = call(request(documents=[{"type": "aadhaar", "image": IMAGE}]))
+    assert status == 400
+    assert body["error"] == "nothing_to_compare"
