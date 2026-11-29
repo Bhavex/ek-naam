@@ -8,3 +8,4 @@ MAX_REQUEST_BYTES = 5 * 1024 * 1024
 DOCUMENT_TYPES = ("aadhaar", "marksheet", "passbook")
 SCHEMES = ("pm-usp-csss",)
 LANGUAGES = ("hi", "en")
+OCR_BUDGET_SECONDS = float(os.environ.get("OCR_BUDGET_SECONDS", "14"))

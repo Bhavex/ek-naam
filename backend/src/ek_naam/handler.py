@@ -146,14 +146,20 @@ def lambda_handler(event, context):
         request = parse(event)
         with ThreadPoolExecutor(max_workers=len(request["documents"])) as pool:
             fields = list(
-                pool.map(lambda d: extract_fields(d["type"], d["bytes"]), request["documents"])
+                pool.map(
+                    lambda d: extract_fields(d["type"], d["bytes"], started + config.OCR_BUDGET_SECONDS),
+                    request["documents"],
+                )
             )
         documents = [
             {"type": d["type"], "fields": f} for d, f in zip(request["documents"], fields)
         ]
         for d in documents:
             if not d["fields"]["name"]["value"]:
-                raise BadRequest("unreadable", f"The name on the {d['type']} could not be read. Please retake the photo.")
+                raise BadRequest(
+                    "unreadable",
+                    f"We could not read the name on the {d['type']}. Please retake the photo in good light, with the whole document in the frame.",
+                )
         comparisons = compare(request["scheme"], documents)
         text = explain(comparisons, request["language"])
         check_id = str(uuid.uuid4())

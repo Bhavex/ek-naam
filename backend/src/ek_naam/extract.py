@@ -1,5 +1,6 @@
 import io
 import re
+import time
 
 from . import config
 
@@ -7,9 +8,18 @@ DEVANAGARI = re.compile(r"[ऀ-ॿ]")
 LATIN_WORD = re.compile(r"^[A-Za-z][A-Za-z.'\-]*$")
 DATE = re.compile(r"(\d{1,2})\s*[/\-.]\s*(\d{1,2})\s*[/\-.]\s*(\d{4})")
 NAME_LABEL = re.compile(
-    r"(candidate'?s?\s*name|name\s*of\s*(the\s*)?(candidate|student|account\s*holder)|"
-    r"account\s*holder|customer\s*name|a/c\s*holder|^\s*name\b)",
+    r"(candidate|name\s*of\s*(the\s*)?(student|account)|holder|customer\s*name|"
+    r"a/c\s*holder|^\W*name\b)",
     re.I,
+)
+NEXT_LINE_SKIP = re.compile(
+    r"(date|birth|school|roll|account|ifsc|customer|branch|subject|result|sample)", re.I
+)
+CAPS_NAME = re.compile(r"^[A-Z][A-Z.'\-]*( [A-Z][A-Z.'\-]*){1,3}$")
+CAPS_SKIP = re.compile(
+    r"(IFSC|BRANCH|CUSTOMER|HOLDER|BOARD|EDUCATION|SECONDARY|SAMPLE|STATEMENT|MARKS|SCHOOL|SENIOR|EXAMINATION|"
+    r"DOCUMENT|TESTING|SOFTWARE|CONTROLLER|BANK|PASSBOOK|SAVINGS|ACCOUNT|SUBJECT|"
+    r"UNIVERSITY|CERTIFICATE|GOVERNMENT|INDIA|RESULT|PASS|ROLL|FATHER|MOTHER)"
 )
 NAME_SKIP = re.compile(r"(father|mother|guardian|school|institution|bank|branch|board)", re.I)
 DOB_LABEL = re.compile(r"(date\s*of\s*birth|d\.?o\.?b\.?|जन्म)", re.I)
@@ -29,7 +39,7 @@ def preprocess(image: bytes):
     except (OSError, ValueError):
         raise ImageUnreadable()
     img = ImageOps.autocontrast(img)
-    if img.width < 1600:
+    if img.width > 1800 or img.width < 1200:
         scale = 1600 / img.width
         img = img.resize((1600, int(img.height * scale)), Image.LANCZOS)
     return img
@@ -39,14 +49,15 @@ def read_lines(image: bytes) -> list[dict]:
     return read_lines_from(preprocess(image))
 
 
-def read_lines_from(img) -> list[dict]:
+def read_lines_from(img, psm: int = 6, timeout: float | None = None) -> list[dict]:
     import pytesseract
 
     data = pytesseract.image_to_data(
         img,
         lang="eng+hin",
-        config="--psm 6",
+        config=f"--psm {psm}",
         output_type=pytesseract.Output.DICT,
+        timeout=timeout or 0,
     )
     grouped: dict[tuple, list[tuple[str, float, tuple]]] = {}
     for i, text in enumerate(data["text"]):
@@ -101,6 +112,38 @@ def parse_date(text: str) -> str | None:
     return f"{year:04d}-{month:02d}-{day:02d}"
 
 
+def trim_noise(value: str) -> str:
+    words = value.split()
+    while len(words) > 2 and len(words[0]) <= 2 and "." not in words[0] and not words[0].isupper():
+        words = words[1:]
+    return " ".join(words)
+
+
+def plausible(value: str) -> bool:
+    words = value.split()
+    letters = sum(len(re.sub(r"[^A-Za-z\u0900-\u097F]", "", w)) for w in words)
+    solid = sum(
+        len(re.sub(r"[^A-Za-z\u0900-\u097F]", "", w))
+        for w in words
+        if len(re.sub(r"[^A-Za-z\u0900-\u097F]", "", w)) >= 3
+    )
+    mixed = re.search(r"[\u0900-\u097F]", value) and re.search(r"[A-Za-z]", value)
+    return (
+        letters >= 3
+        and solid / letters >= 0.7
+        and not mixed
+        and not re.search(r"(.)\1\1", value.lower())
+    )
+
+
+def name_field(value: str | None, conf: float) -> dict:
+    if value:
+        value = trim_noise(value)
+        if not plausible(value) or CAPS_SKIP.search(value.upper()):
+            value = None
+    return field(value, conf)
+
+
 def field(value: str | None, conf: float) -> dict:
     if not value:
         return {"value": None, "reading": "check"}
@@ -135,7 +178,9 @@ def value_after_label(lines: list[dict], index: int) -> tuple[str, float]:
     if clean_name(tail):
         return clean_name(tail), tail_conf
     if index + 1 < len(lines):
-        return clean_name(lines[index + 1]["text"]), lines[index + 1]["conf"]
+        nxt = clean_name(lines[index + 1]["text"])
+        if len(nxt.split()) >= 2 and not NEXT_LINE_SKIP.search(nxt):
+            return nxt, lines[index + 1]["conf"]
     return "", 0.0
 
 
@@ -152,7 +197,7 @@ def pick_aadhaar(lines: list[dict]) -> dict:
             hindi, hindi_conf = clean_name(text), lines[j]["conf"]
     if not name and hindi:
         name, conf = hindi, hindi_conf
-    return {"name": field(name, conf), "dob": field(dob, date_conf(lines[dob_index]) if dob else 0.0)}
+    return {"name": name_field(name, conf), "dob": field(dob, date_conf(lines[dob_index]) if dob else 0.0)}
 
 
 def pick_labelled(lines: list[dict]) -> dict:
@@ -162,8 +207,14 @@ def pick_labelled(lines: list[dict]) -> dict:
             name, conf = value_after_label(lines, i)
             if name:
                 break
+    if not name:
+        for line in lines:
+            text = clean_name(line["text"]).upper() if line["text"].isupper() else ""
+            if text and CAPS_NAME.match(text) and not CAPS_SKIP.search(text):
+                name, conf = clean_name(line["text"]), min(line["conf"], 85.0)
+                break
     dob_index, dob = find_dob(lines)
-    return {"name": field(name, conf), "dob": field(dob, date_conf(lines[dob_index]) if dob else 0.0)}
+    return {"name": name_field(name, conf), "dob": field(dob, date_conf(lines[dob_index]) if dob else 0.0)}
 
 
 def pick_fields(document_type: str, lines: list[dict]) -> dict:
@@ -200,9 +251,48 @@ def confirm_dob(img, lines: list[dict], fields: dict) -> None:
                 return
 
 
-def extract_fields(document_type: str, image: bytes) -> dict:
+def extract_fields(document_type: str, image: bytes, deadline: float | None = None) -> dict:
     img = preprocess(image)
-    lines = read_lines_from(img)
-    fields = pick_fields(document_type, lines)
-    confirm_dob(img, lines, fields)
+    hard = (deadline if deadline is not None else time.monotonic() + 14) + 6
+    attempts = [(img, 6), (img, 4), (img, 11)]
+    best = None
+    index = 0
+    while index < len(attempts):
+        view, psm = attempts[index]
+        index += 1
+        if best is not None and deadline is not None and time.monotonic() > deadline:
+            break
+        remaining = hard - time.monotonic()
+        if remaining < 1:
+            break
+        try:
+            lines = read_lines_from(view, psm, timeout=remaining)
+        except RuntimeError:
+            break
+        fields = pick_fields(document_type, lines)
+        if best is None or (fields["name"]["value"] and not best[1]["name"]["value"]):
+            best = (lines, fields, view)
+        if fields["name"]["value"] and fields["dob"]["value"] is not None:
+            best = (lines, fields, view)
+            break
+        if document_type == "passbook" and fields["name"]["value"]:
+            best = (lines, fields, view)
+            break
+        if index == len(attempts) and len(attempts) == 3:
+            for angle in (-6, 6):
+                attempts.append((tilt(img, angle), 6))
+    if best is None:
+        return pick_fields(document_type, [])
+    lines, fields, view = best
+    if deadline is None or time.monotonic() < deadline:
+        try:
+            confirm_dob(view, lines, fields)
+        except RuntimeError:
+            pass
     return fields
+
+
+def tilt(img, angle: float):
+    from PIL import Image
+
+    return img.rotate(angle, expand=True, fillcolor=255, resample=Image.BICUBIC)
