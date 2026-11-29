@@ -36,30 +36,37 @@ def preprocess(image: bytes):
 
 
 def read_lines(image: bytes) -> list[dict]:
+    return read_lines_from(preprocess(image))
+
+
+def read_lines_from(img) -> list[dict]:
     import pytesseract
 
     data = pytesseract.image_to_data(
-        preprocess(image),
+        img,
         lang="eng+hin",
         config="--psm 6",
         output_type=pytesseract.Output.DICT,
     )
-    grouped: dict[tuple, list[tuple[str, float]]] = {}
+    grouped: dict[tuple, list[tuple[str, float, tuple]]] = {}
     for i, text in enumerate(data["text"]):
         text = text.strip()
         conf = float(data["conf"][i])
         if not text or conf < 0:
             continue
         key = (data["block_num"][i], data["par_num"][i], data["line_num"][i])
-        grouped.setdefault(key, []).append((text, conf))
+        box = (data["left"][i], data["top"][i], data["width"][i], data["height"][i])
+        grouped.setdefault(key, []).append((text, conf, box))
     return [make_line(words) for words in grouped.values()]
 
 
-def make_line(words: list[tuple[str, float]]) -> dict:
+def make_line(items: list[tuple[str, float, tuple]]) -> dict:
+    words = [(t, c) for t, c, _ in items]
     return {
         "text": " ".join(w for w, _ in words),
         "conf": min(c for _, c in words),
         "words": words,
+        "boxes": [b for _, _, b in items],
     }
 
 
@@ -165,5 +172,37 @@ def pick_fields(document_type: str, lines: list[dict]) -> dict:
     return pick_labelled(lines)
 
 
+def reread_date(img, box) -> str | None:
+    import pytesseract
+
+    left, top, width, height = box
+    pad = max(6, height // 2)
+    crop = img.crop(
+        (max(left - pad, 0), max(top - pad, 0), left + width + pad, top + height + pad)
+    )
+    scale = max(1, 60 // max(height, 1))
+    if scale > 1:
+        crop = crop.resize((crop.width * scale, crop.height * scale))
+    text = pytesseract.image_to_string(
+        crop, lang="eng", config="--psm 7 -c tessedit_char_whitelist=0123456789/-."
+    )
+    return parse_date(text)
+
+
+def confirm_dob(img, lines: list[dict], fields: dict) -> None:
+    dob = fields["dob"]
+    if not dob["value"] or dob["reading"] == "confident":
+        return
+    for line in lines:
+        for (word, _), box in zip(line.get("words", []), line.get("boxes", [])):
+            if parse_date(word) == dob["value"] and reread_date(img, box) == dob["value"]:
+                dob["reading"] = "confident"
+                return
+
+
 def extract_fields(document_type: str, image: bytes) -> dict:
-    return pick_fields(document_type, read_lines(image))
+    img = preprocess(image)
+    lines = read_lines_from(img)
+    fields = pick_fields(document_type, lines)
+    confirm_dob(img, lines, fields)
+    return fields

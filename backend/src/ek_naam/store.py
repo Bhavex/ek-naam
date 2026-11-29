@@ -25,9 +25,10 @@ def summarize(check_id: str, result: dict, expires_epoch: int) -> dict:
             {
                 "document": c["document"],
                 "field": c["field"],
-                "portal": c["portal"],
-                "person": c["person"],
-                "reasons": c["reasons"],
+                "portal": c.get("portal"),
+                "person": c.get("person"),
+                "dob": c.get("dob"),
+                "reasons": c.get("reasons", []),
             }
             for c in result["comparisons"]
         ],
