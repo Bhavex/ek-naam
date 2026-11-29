@@ -41,18 +41,6 @@ sneha clean (full watermark),clean,sneha-passbook-initial.jpg,passbook,clean ima
 sneha clean (low watermark),clean,sneha-aadhaar-surname-first-lowmark.jpg,aadhaar,clean image,Gandla Sneha Reddy,Gandia Sneha Reddy,False,09/11/2005,2005-11-09,True,check,reference,,,reference,
 sneha clean (low watermark),clean,sneha-marksheet-order.jpg,marksheet,clean image,SNEHA REDDY GANDLA,SNEHA REDDY GANDLA,True,09/11/2005,2005-11-09,True,check,same_person,different_person,False,match,True
 sneha clean (low watermark),clean,sneha-passbook-initial.jpg,passbook,clean image,G. Sneha Reddy,G. Sneha Reddy,True,,,True,check,unclear,unclear,True,not_printed,True
-ankit photos (ankit-aadhaar-clean-photo.jpg),photo,ankit-aadhaar-clean.jpg,aadhaar,full watermark,Ankit Sharma,Ankit Sharma,True,05/08/2006,2006-08-05,True,check,reference,,,reference,
-ankit photos (ankit-aadhaar-clean-photo.jpg),photo,ankit-marksheet-hindi-dob-swap.jpg,marksheet,tilted,अंकित शर्मा,अंकित erat j,False,08/05/2006,2006-05-08,True,check,same_person,different_person,False,dob_different,True
-ankit photos (ankit-aadhaar-clean-photo.jpg),photo,ankit-passbook-mr.jpg,passbook,close,Mr. Ankit Sharma,Mr. Ankit Sharma,True,,,True,confident,same_person,same_person,True,not_printed,True
-ankit photos (ankit-aadhaar-clean-photo2.jpg),photo,ankit-aadhaar-clean.jpg,aadhaar,full watermark,Ankit Sharma,Ankit Sharma,True,05/08/2006,2006-08-05,True,confident,reference,,,reference,
-ankit photos (ankit-aadhaar-clean-photo2.jpg),photo,ankit-marksheet-hindi-dob-swap.jpg,marksheet,tilted,अंकित शर्मा,अंकित erat j,False,08/05/2006,2006-05-08,True,check,same_person,different_person,False,dob_different,False
-ankit photos (ankit-aadhaar-clean-photo2.jpg),photo,ankit-passbook-mr.jpg,passbook,close,Mr. Ankit Sharma,Mr. Ankit Sharma,True,,,True,confident,same_person,same_person,True,not_printed,True
-ankit photos (ankit-aadhaar-clean-lowmark-photo.jpg),photo,ankit-aadhaar-clean-lowmark.jpg,aadhaar,straight,Ankit Sharma,Ankit Sharma,True,05/08/2006,2006-08-05,True,check,reference,,,reference,
-ankit photos (ankit-aadhaar-clean-lowmark-photo.jpg),photo,ankit-marksheet-hindi-dob-swap.jpg,marksheet,tilted,अंकित शर्मा,अंकित erat j,False,08/05/2006,2006-05-08,True,check,same_person,different_person,False,dob_different,True
-ankit photos (ankit-aadhaar-clean-lowmark-photo.jpg),photo,ankit-passbook-mr.jpg,passbook,close,Mr. Ankit Sharma,Mr. Ankit Sharma,True,,,True,confident,same_person,same_person,True,not_printed,True
-meera photos (meera-aadhaar-clean-photo.jpg),photo,meera-aadhaar-clean.jpg,aadhaar,full watermark,Meera Nair,Meera Nair,True,17/06/2006,2006-06-17,True,confident,reference,,,reference,
-meera photos (meera-aadhaar-clean-photo.jpg),photo,meera-marksheet-clean.jpg,marksheet,tilted,MEERA NAIR,MEERA NAIR,True,17/06/2006,2006-06-17,True,confident,same_person,same_person,True,match,True
-meera photos (meera-aadhaar-clean-photo.jpg),photo,meera-passbook-clean.jpg,passbook,heavy blur,Meera Nair,Meera Nair,True,,,True,confident,same_person,same_person,True,not_printed,True
 sneha photos (sneha-aadhaar-surname-first-photo.jpg),photo,sneha-aadhaar-surname-first.jpg,aadhaar,straight,Gandla Sneha Reddy,Gandia Sneha Reddy,False,09/11/2005,2005-11-09,True,check,reference,,,reference,
 sneha photos (sneha-aadhaar-surname-first-photo.jpg),photo,sneha-marksheet-order.jpg,marksheet,far away,SNEHA REDDY GANDLA,SNEHA REDDY GANDLA,True,09/11/2005,,False,check,same_person,different_person,False,match,False
 sneha photos (sneha-aadhaar-surname-first-photo.jpg),photo,sneha-passbook-initial.jpg,passbook,straight,G. Sneha Reddy,G. Sneha Reddy,True,,,True,check,unclear,unclear,True,not_printed,True
