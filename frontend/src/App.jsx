@@ -26,7 +26,7 @@ const COPY = {
   en: {
     intro: "Check that the details on your documents match before you apply.",
     privacy: "Photos are not stored. Your result is kept for one hour.",
-    optional: "Aadhaar is required. Passbook and Class 12 marksheet are optional.",
+    optional: "Add your Aadhaar and at least one more document: bank passbook or Class 12 marksheet.",
     camera: "Take photo",
     gallery: "Choose from gallery",
     remove: "Remove photo",
@@ -112,7 +112,7 @@ const COPY = {
   hi: {
     intro: "आवेदन करने से पहले अपने दस्तावेज़ों की जानकारी मिलाएँ।",
     privacy: "फ़ोटो सेव नहीं की जातीं। आपका नतीजा एक घंटे तक रखा जाता है।",
-    optional: "आधार कार्ड ज़रूरी है। बैंक पासबुक और कक्षा 12 की मार्कशीट वैकल्पिक हैं।",
+    optional: "आधार कार्ड और कम से कम एक और दस्तावेज़ जोड़ें: बैंक पासबुक या कक्षा 12 की मार्कशीट।",
     camera: "फ़ोटो लें",
     gallery: "गैलरी से चुनें",
     remove: "फ़ोटो हटाएँ",
@@ -636,7 +636,7 @@ export default function App() {
           </section>
 
           {error && <p className="error-message" role="alert">{error}</p>}
-          <button className="check-button" disabled={!photos.aadhaar} onClick={check}>
+          <button className="check-button" disabled={!photos.aadhaar || !(photos.passbook || photos.marksheet)} onClick={check}>
             {copy.check}
           </button>
         </>
@@ -700,7 +700,7 @@ export default function App() {
             <h3>{copy.documentDetails}</h3>
             <div className="document-results">
               {(Array.isArray(result?.documents) ? result.documents : [])
-                .filter((document) => document && document.type !== "aadhaar")
+                .filter(Boolean)
                 .map((document, index) => {
                   const name = document?.fields?.name;
                   const dob = document?.fields?.dob;

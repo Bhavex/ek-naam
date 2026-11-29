@@ -58,6 +58,11 @@ def parse(event: dict) -> dict:
     types = [d.get("type") for d in documents]
     if "aadhaar" not in types:
         raise BadRequest("missing_aadhaar", "An Aadhaar photo is required.")
+    if len(types) < 2:
+        raise BadRequest(
+            "nothing_to_compare",
+            "Add a photo of your marksheet or bank passbook to compare with your Aadhaar.",
+        )
     if any(t not in config.DOCUMENT_TYPES for t in types) or len(set(types)) != len(types):
         raise BadRequest("bad_documents", "Each document type may appear once.")
     for d in documents:
