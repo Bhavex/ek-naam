@@ -56,10 +56,13 @@ python3 benchmark/run.py
 Deploy (Workstream 1, needs AWS SAM CLI and credentials):
 
 ```
-cd infra
+cd frontend && npm ci && npm run build
+cd ../infra
 sam build
 sam deploy
 ```
+
+`npm run build` writes the site into `site/static`. The stack serves the site and the API from the same address: `SiteUrl` is the app, `ApiUrl` is the checker.
 
 ## Team rules
 
