@@ -36,6 +36,7 @@ function normalizeFix(value) {
     change: typeof value.change === "string" ? value.change : null,
     source: typeof value.source === "string" ? value.source : null,
     binding: typeof value.binding === "boolean" ? value.binding : null,
+    text: typeof value.text === "string" ? value.text : null,
   };
 }
 
@@ -290,10 +291,15 @@ export async function runCheck({ language, documents }) {
         }
       }
       const code = errorCodeForStatus(response.status);
-      if (typeof errorBody?.message === "string" && errorBody.message.trim()) {
-        throw createCheckError(errorBody.message, code);
-      }
-      throw createCheckError(errorMessageForStatus(response.status), code);
+      const checkError = createCheckError(
+        typeof errorBody?.message === "string" && errorBody.message.trim()
+          ? errorBody.message
+          : errorMessageForStatus(response.status),
+        code
+      );
+      checkError.apiError = typeof errorBody?.error === "string" ? errorBody.error : null;
+      checkError.document = typeof errorBody?.document === "string" ? errorBody.document : null;
+      throw checkError;
     }
 
     let body;

@@ -24,7 +24,7 @@ const ERROR_STRING_KEYS = {
 
 const COPY = {
   en: {
-    intro: "Check that the details on your documents match before you apply.",
+    intro: "Will your scholarship form get rejected over a spelling? Check the name and date of birth on your Aadhaar, marksheet and bank passbook before you apply.",
     privacy: "Photos are not stored. Your result is kept for one hour.",
     optional: "Add your Aadhaar and at least one more document: bank passbook or Class 12 marksheet.",
     camera: "Take photo",
@@ -80,7 +80,7 @@ const COPY = {
     dobNotPrinted: "DOB isn't printed on this document",
     reasons: "Reasons",
     whatToDo: "What to do",
-    documentToCorrect: "Document to correct",
+    documentToCorrect: "What to do",
     fixSource: "Source",
     officialGuidance: "Official guidance",
     suggestion: "Suggestion",
@@ -110,7 +110,7 @@ const COPY = {
     language: "Language",
   },
   hi: {
-    intro: "आवेदन करने से पहले अपने दस्तावेज़ों की जानकारी मिलाएँ।",
+    intro: "क्या एक स्पेलिंग की वजह से आपका स्कॉलरशिप फ़ॉर्म रिजेक्ट होगा? आवेदन से पहले अपने आधार, मार्कशीट और बैंक पासबुक पर नाम और जन्मतिथि मिलाएँ।",
     privacy: "फ़ोटो सेव नहीं की जातीं। आपका नतीजा एक घंटे तक रखा जाता है।",
     optional: "आधार कार्ड और कम से कम एक और दस्तावेज़ जोड़ें: बैंक पासबुक या कक्षा 12 की मार्कशीट।",
     camera: "फ़ोटो लें",
@@ -166,7 +166,7 @@ const COPY = {
     dobNotPrinted: "इस दस्तावेज़ पर जन्मतिथि छपी नहीं है",
     reasons: "कारण",
     whatToDo: "क्या करें",
-    documentToCorrect: "जिस दस्तावेज़ में सुधार करना है",
+    documentToCorrect: "क्या करें",
     fixSource: "स्रोत",
     officialGuidance: "आधिकारिक मार्गदर्शन",
     suggestion: "सुझाव",
@@ -314,6 +314,7 @@ export default function App() {
   const [resultLanguage, setResultLanguage] = useState(null);
   const [error, setError] = useState("");
   const [checkErrorKey, setCheckErrorKey] = useState(null);
+  const [checkErrorDocument, setCheckErrorDocument] = useState(null);
   const [screen, setScreen] = useState("photos");
   const [progressIndex, setProgressIndex] = useState(0);
   const [nightMode, setNightMode] = useState(false);
@@ -510,7 +511,11 @@ export default function App() {
       setScreen("results");
     } catch (checkError) {
       if (requestId !== requestIdRef.current || checkError?.code === "CANCELLED") return;
-      setCheckErrorKey(ERROR_STRING_KEYS[checkError?.code] || "generic");
+      const apiKey = ["unreadable", "bad_image", "nothing_to_compare"].includes(checkError?.apiError)
+        ? checkError.apiError
+        : null;
+      setCheckErrorKey(apiKey || ERROR_STRING_KEYS[checkError?.code] || "generic");
+      setCheckErrorDocument(checkError?.document || null);
       setScreen("error");
     } finally {
       if (requestId === requestIdRef.current) requestInFlightRef.current = false;
@@ -601,9 +606,15 @@ export default function App() {
                       />
                     </div>
                   ) : (
-                    <div className="empty-preview" aria-hidden="true">
-                      <span>＋</span>
-                    </div>
+                    <label className="empty-preview empty-preview-button">
+                      <span aria-hidden="true">＋</span>
+                      <span className="visually-hidden">{`${copy.gallery}: ${slot.label[language]}`}</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={(event) => handleFileChange(slot.type, event)}
+                      />
+                    </label>
                   )}
                   <div className="upload-actions">
                     <label className="upload-button upload-button-primary">
@@ -672,7 +683,14 @@ export default function App() {
       {screen === "error" && (
         <section className="error-screen" role="alert">
           <h2>{copy.errorTitle}</h2>
-          <p>{STRINGS[language].errors[checkErrorKey] || STRINGS[language].errors.generic}</p>
+          <p>
+            {(() => {
+              const message = STRINGS[language].errors[checkErrorKey] || STRINGS[language].errors.generic;
+              if (typeof message !== "function") return message;
+              const slot = SLOTS.find((item) => item.type === checkErrorDocument);
+              return message(slot ? slot.label[language] : language === "hi" ? "दस्तावेज़" : "document");
+            })()}
+          </p>
           <div className="screen-actions">
             <button className="check-button" type="button" onClick={check}>
               {copy.retry}
@@ -866,7 +884,7 @@ export default function App() {
                             <p className="fix-detail-row">
                               <strong>{copy.documentToCorrect}:</strong>
                               <span className="fix-detail-value">
-                                {getDocumentLabel(copy, fix.change)}
+                                {fix.text || fix.change || copy.notAvailable}
                               </span>
                             </p>
                             <p className="fix-detail-row">

@@ -8,6 +8,10 @@ export const STRINGS = {
       serviceUnavailable: "The checking service is temporarily unavailable. Please try again.",
       unreadableResponse: "We couldn't read the checking service's response. Please try again.",
       generic: "Something went wrong. Please try again.",
+      unreadable: (document) =>
+        `We couldn't read the name on your ${document}. Retake the photo in good light, flat, with the whole document in the frame.`,
+      bad_image: (document) => `The ${document} photo couldn't be opened. Please choose the photo again.`,
+      nothing_to_compare: "Add a photo of your bank passbook or Class 12 marksheet to compare with your Aadhaar.",
     },
     reasons: {
       case_or_spacing: "Only letter case or spacing differs.",
@@ -39,6 +43,10 @@ export const STRINGS = {
       serviceUnavailable: "जाँच सेवा अभी उपलब्ध नहीं है। कृपया फिर से कोशिश करें।",
       unreadableResponse: "जाँच सेवा का जवाब पढ़ा नहीं जा सका। कृपया फिर से कोशिश करें।",
       generic: "कुछ गड़बड़ हुई। कृपया फिर से कोशिश करें।",
+      unreadable: (document) =>
+        `आपके ${document} पर नाम पढ़ा नहीं जा सका। अच्छी रोशनी में, दस्तावेज़ को समतल रखकर और पूरा दस्तावेज़ फ़्रेम में लेकर फिर से फ़ोटो लें।`,
+      bad_image: (document) => `${document} की फ़ोटो खुल नहीं सकी। कृपया फ़ोटो फिर से चुनें।`,
+      nothing_to_compare: "आधार से मिलान के लिए अपनी बैंक पासबुक या कक्षा 12 की मार्कशीट की फ़ोटो जोड़ें।",
     },
     reasons: {
       case_or_spacing: "केवल अक्षरों के रूप या खाली जगहों में अंतर है।",
