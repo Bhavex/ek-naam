@@ -8,9 +8,11 @@ Built for the Campus to Cloud Hackathon (AWS, Techfest IIT Bombay). First target
 
 ## How it works
 
-1. **AI reads.** Amazon Bedrock (vision) reads each field exactly as printed. Amazon Textract's text detection cross-checks it.
+1. **OCR reads.** Tesseract (English and Hindi) runs inside the Lambda container and returns every line exactly as printed, with confidence scores. Layout rules pick out the name and date of birth for each document type. Low-confidence fields are flagged, not guessed.
 2. **Rules decide.** Deterministic Python code produces the portal view and the person view.
-3. **AI explains.** Bedrock writes the fix plan; Amazon Polly reads it aloud.
+3. **Rules explain.** Reviewed Hindi and English sentence templates turn verdicts into a fix plan; the phone's built-in voice reads it aloud.
+
+No AI model makes or words any verdict. (Bedrock and Textract are locked on the AWS free plan; the design does not need them.)
 
 Photos are processed in memory and never stored. Only the verdict is kept, for one hour, in DynamoDB.
 

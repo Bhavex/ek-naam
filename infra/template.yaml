@@ -3,21 +3,13 @@ Transform: AWS::Serverless-2016-10-31
 Description: Ek Naam - pre-submission name and DOB checker
 
 Parameters:
-  VisionModelId:
-    Type: String
-    Default: ""
-  TextModelId:
-    Type: String
-    Default: ""
   AllowedOrigin:
     Type: String
     Default: "*"
 
 Globals:
   Function:
-    Runtime: python3.12
-    Architectures: [arm64]
-    MemorySize: 1024
+    MemorySize: 512
     Timeout: 28
     LoggingConfig:
       LogFormat: Text
@@ -49,27 +41,15 @@ Resources:
   CheckFunction:
     Type: AWS::Serverless::Function
     Properties:
-      CodeUri: ../backend/src/
-      Handler: ek_naam.handler.lambda_handler
+      PackageType: Image
+      Architectures: [arm64]
       Environment:
         Variables:
-          VISION_MODEL_ID: !Ref VisionModelId
-          TEXT_MODEL_ID: !Ref TextModelId
           RESULTS_TABLE: !Ref ResultsTable
           RESULT_TTL_SECONDS: "3600"
       Policies:
         - DynamoDBWritePolicy:
             TableName: !Ref ResultsTable
-        - Statement:
-            - Effect: Allow
-              Action:
-                - bedrock:InvokeModel
-              Resource: "*"
-            - Effect: Allow
-              Action:
-                - textract:DetectDocumentText
-                - polly:SynthesizeSpeech
-              Resource: "*"
       Events:
         Check:
           Type: HttpApi
@@ -78,71 +58,17 @@ Resources:
             Path: /check
             Method: POST
 
+    Metadata:
+      Dockerfile: Dockerfile
+      DockerContext: ../backend
+      DockerTag: latest
+
   CheckFunctionLogs:
     Type: AWS::Logs::LogGroup
     Properties:
       LogGroupName: !Sub /aws/lambda/${CheckFunction}
       RetentionInDays: 7
 
-  SiteBucket:
-    Type: AWS::S3::Bucket
-    Properties:
-      PublicAccessBlockConfiguration:
-        BlockPublicAcls: true
-        BlockPublicPolicy: true
-        IgnorePublicAcls: true
-        RestrictPublicBuckets: true
-
-  SiteOriginAccessControl:
-    Type: AWS::CloudFront::OriginAccessControl
-    Properties:
-      OriginAccessControlConfig:
-        Name: !Sub ${AWS::StackName}-site
-        OriginAccessControlOriginType: s3
-        SigningBehavior: always
-        SigningProtocol: sigv4
-
-  SiteDistribution:
-    Type: AWS::CloudFront::Distribution
-    Properties:
-      DistributionConfig:
-        Enabled: true
-        DefaultRootObject: index.html
-        HttpVersion: http2
-        Origins:
-          - Id: site
-            DomainName: !GetAtt SiteBucket.RegionalDomainName
-            OriginAccessControlId: !GetAtt SiteOriginAccessControl.Id
-            S3OriginConfig:
-              OriginAccessIdentity: ""
-        DefaultCacheBehavior:
-          TargetOriginId: site
-          ViewerProtocolPolicy: redirect-to-https
-          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
-        CustomErrorResponses:
-          - ErrorCode: 403
-            ResponseCode: 200
-            ResponsePagePath: /index.html
-
-  SiteBucketPolicy:
-    Type: AWS::S3::BucketPolicy
-    Properties:
-      Bucket: !Ref SiteBucket
-      PolicyDocument:
-        Statement:
-          - Effect: Allow
-            Principal:
-              Service: cloudfront.amazonaws.com
-            Action: s3:GetObject
-            Resource: !Sub ${SiteBucket.Arn}/*
-            Condition:
-              StringEquals:
-                AWS:SourceArn: !Sub arn:aws:cloudfront::${AWS::AccountId}:distribution/${SiteDistribution}
-
 Outputs:
   ApiUrl:
     Value: !Sub https://${Api}.execute-api.${AWS::Region}.amazonaws.com/check
-  SiteUrl:
-    Value: !Sub https://${SiteDistribution.DomainName}
-  SiteBucketName:
-    Value: !Ref SiteBucket

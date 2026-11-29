@@ -6,10 +6,17 @@ import uuid
 from concurrent.futures import ThreadPoolExecutor
 
 from . import config
-from .engine import fix_direction, person_view, portal_view
-from .engine.verdicts import Verdict
-from .explain import explain, speak
-from .extract import extract_fields
+from .engine import (
+    DobStatus,
+    Verdict,
+    combine_identity,
+    compare_dob,
+    fix_direction,
+    person_view,
+    portal_view,
+)
+from .explain import explain
+from .extract import ImageUnreadable, extract_fields
 from .store import save_result
 
 log = logging.getLogger()
@@ -61,29 +68,75 @@ def parse(event: dict) -> dict:
     return request
 
 
+def _field_value(document: dict, field_name: str) -> str:
+    fields = document.get("fields")
+    field = fields.get(field_name) if isinstance(fields, dict) else None
+    value = field.get("value") if isinstance(field, dict) else field
+    return value if isinstance(value, str) else ""
+
+
 def compare(scheme: str, documents: list[dict]) -> list[dict]:
     reference = next(d for d in documents if d["type"] == "aadhaar")
+    reference_name = _field_value(reference, "name")
+    reference["identity"] = "same_person"
     comparisons = []
-    for d in documents:
-        if d["type"] == "aadhaar":
+
+    for document in documents:
+        if document["type"] == "aadhaar":
             continue
-        ref_name = reference["fields"]["name"]["value"]
-        name = d["fields"]["name"]["value"]
-        person, reasons = person_view(ref_name, name)
-        verdict = Verdict(portal_view(ref_name, name), person, reasons)
-        fix = fix_direction(scheme, d["type"], "name", verdict)
+
+        name = _field_value(document, "name")
+        name_person, name_reasons = person_view(reference_name, name)
+        name_portal = portal_view(reference_name, name)
+        name_verdict = Verdict(name_portal, name_person, name_reasons)
+        name_fix = fix_direction(scheme, document["type"], "name", name_verdict)
+
+        dob = compare_dob(reference, document)
+        for record, normalized_value, precision in (
+            (reference, dob.reference, dob.reference_precision),
+            (document, dob.value, dob.precision),
+        ):
+            fields = record.get("fields")
+            dob_field = fields.get("dob") if isinstance(fields, dict) else None
+            if isinstance(dob_field, dict) and normalized_value is not None:
+                dob_field["value"] = normalized_value
+                dob_field["precision"] = precision
+        identity = combine_identity(name_person, dob)
+        document["identity"] = identity.value
+
         comparisons.append(
             {
-                "document": d["type"],
+                "document": document["type"],
                 "field": "name",
-                "reference": ref_name,
+                "reference": reference_name,
                 "value": name,
-                "portal": verdict.portal.value,
-                "person": verdict.person.value,
-                "reasons": [r.value for r in verdict.reasons],
-                "fix": fix.__dict__ if fix else None,
+                "portal": name_portal.value,
+                "person": name_person.value,
+                "reasons": [reason.value for reason in name_reasons],
+                "fix": name_fix.__dict__ if name_fix else None,
             }
         )
+
+        dob_fix = None
+        if dob.status is DobStatus.DIFFERENT and dob.portal is not None:
+            dob_verdict = Verdict(dob.portal, name_person, list(dob.reasons))
+            dob_fix = fix_direction(scheme, document["type"], "dob", dob_verdict)
+
+        comparisons.append(
+            {
+                "document": document["type"],
+                "field": "dob",
+                "reference": dob.reference,
+                "value": dob.value,
+                "reference_precision": dob.reference_precision,
+                "precision": dob.precision,
+                "portal": dob.portal.value if dob.portal is not None else None,
+                "dob": dob.status.value,
+                "reasons": [reason.value for reason in dob.reasons],
+                "fix": dob_fix.__dict__ if dob_fix else None,
+            }
+        )
+
     return comparisons
 
 
@@ -98,9 +151,11 @@ def lambda_handler(event, context):
         documents = [
             {"type": d["type"], "fields": f} for d, f in zip(request["documents"], fields)
         ]
+        for d in documents:
+            if not d["fields"]["name"]["value"]:
+                raise BadRequest("unreadable", f"The name on the {d['type']} could not be read. Please retake the photo.")
         comparisons = compare(request["scheme"], documents)
         text = explain(comparisons, request["language"])
-        audio = base64.b64encode(speak(text, request["language"])).decode("ascii")
         check_id = str(uuid.uuid4())
         result = {
             "checkId": check_id,
@@ -108,20 +163,23 @@ def lambda_handler(event, context):
             "reference": "aadhaar",
             "documents": documents,
             "comparisons": comparisons,
-            "explanation": {"language": request["language"], "text": text, "audio": audio},
+            "explanation": {"language": request["language"], "text": text},
         }
         result["expiresAt"] = save_result(check_id, result)
         log.info(json.dumps({
             "event": "check_done",
             "ms": int((time.monotonic() - started) * 1000),
             "documents": len(documents),
-            "portal": [c["portal"] for c in comparisons],
-            "person": [c["person"] for c in comparisons],
+            "portal": [comparison["portal"] for comparison in comparisons],
+            "identity": [document["identity"] for document in documents],
         }))
         return respond(200, result)
     except BadRequest as e:
         log.info(json.dumps({"event": "bad_request", "code": e.code}))
         return respond(e.status, {"error": e.code, "message": str(e)})
+    except ImageUnreadable:
+        log.info(json.dumps({"event": "bad_request", "code": "bad_image"}))
+        return respond(400, {"error": "bad_image", "message": "A photo could not be read. Please retake it."})
     except NotImplementedError:
         return respond(501, {"error": "not_built_yet", "message": "This step is not built yet."})
     except Exception:
