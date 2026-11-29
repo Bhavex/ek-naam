@@ -49,7 +49,7 @@ def read_lines(image: bytes) -> list[dict]:
     return read_lines_from(preprocess(image))
 
 
-def read_lines_from(img, psm: int = 6) -> list[dict]:
+def read_lines_from(img, psm: int = 6, timeout: float | None = None) -> list[dict]:
     import pytesseract
 
     data = pytesseract.image_to_data(
@@ -57,6 +57,7 @@ def read_lines_from(img, psm: int = 6) -> list[dict]:
         lang="eng+hin",
         config=f"--psm {psm}",
         output_type=pytesseract.Output.DICT,
+        timeout=timeout or 0,
     )
     grouped: dict[tuple, list[tuple[str, float, tuple]]] = {}
     for i, text in enumerate(data["text"]):
@@ -126,7 +127,13 @@ def plausible(value: str) -> bool:
         for w in words
         if len(re.sub(r"[^A-Za-z\u0900-\u097F]", "", w)) >= 3
     )
-    return letters >= 3 and solid / letters >= 0.7 and not re.search(r"(.)\1\1", value.lower())
+    mixed = re.search(r"[\u0900-\u097F]", value) and re.search(r"[A-Za-z]", value)
+    return (
+        letters >= 3
+        and solid / letters >= 0.7
+        and not mixed
+        and not re.search(r"(.)\1\1", value.lower())
+    )
 
 
 def name_field(value: str | None, conf: float) -> dict:
@@ -246,21 +253,46 @@ def confirm_dob(img, lines: list[dict], fields: dict) -> None:
 
 def extract_fields(document_type: str, image: bytes, deadline: float | None = None) -> dict:
     img = preprocess(image)
+    hard = (deadline if deadline is not None else time.monotonic() + 14) + 6
+    attempts = [(img, 6), (img, 4), (img, 11)]
     best = None
-    for psm in (6, 4, 11):
+    index = 0
+    while index < len(attempts):
+        view, psm = attempts[index]
+        index += 1
         if best is not None and deadline is not None and time.monotonic() > deadline:
             break
-        lines = read_lines_from(img, psm)
+        remaining = hard - time.monotonic()
+        if remaining < 1:
+            break
+        try:
+            lines = read_lines_from(view, psm, timeout=remaining)
+        except RuntimeError:
+            break
         fields = pick_fields(document_type, lines)
         if best is None or (fields["name"]["value"] and not best[1]["name"]["value"]):
-            best = (lines, fields)
+            best = (lines, fields, view)
         if fields["name"]["value"] and fields["dob"]["value"] is not None:
-            best = (lines, fields)
+            best = (lines, fields, view)
             break
         if document_type == "passbook" and fields["name"]["value"]:
-            best = (lines, fields)
+            best = (lines, fields, view)
             break
-    lines, fields = best
+        if index == len(attempts) and len(attempts) == 3:
+            for angle in (-6, 6):
+                attempts.append((tilt(img, angle), 6))
+    if best is None:
+        return pick_fields(document_type, [])
+    lines, fields, view = best
     if deadline is None or time.monotonic() < deadline:
-        confirm_dob(img, lines, fields)
+        try:
+            confirm_dob(view, lines, fields)
+        except RuntimeError:
+            pass
     return fields
+
+
+def tilt(img, angle: float):
+    from PIL import Image
+
+    return img.rotate(angle, expand=True, fillcolor=255, resample=Image.BICUBIC)
