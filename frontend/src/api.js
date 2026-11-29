@@ -290,10 +290,15 @@ export async function runCheck({ language, documents }) {
         }
       }
       const code = errorCodeForStatus(response.status);
-      if (typeof errorBody?.message === "string" && errorBody.message.trim()) {
-        throw createCheckError(errorBody.message, code);
-      }
-      throw createCheckError(errorMessageForStatus(response.status), code);
+      const checkError = createCheckError(
+        typeof errorBody?.message === "string" && errorBody.message.trim()
+          ? errorBody.message
+          : errorMessageForStatus(response.status),
+        code
+      );
+      checkError.apiError = typeof errorBody?.error === "string" ? errorBody.error : null;
+      checkError.document = typeof errorBody?.document === "string" ? errorBody.document : null;
+      throw checkError;
     }
 
     let body;

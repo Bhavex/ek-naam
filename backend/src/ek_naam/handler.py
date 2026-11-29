@@ -26,10 +26,11 @@ log.setLevel(logging.INFO)
 
 
 class BadRequest(Exception):
-    def __init__(self, code: str, message: str, status: int = 400):
+    def __init__(self, code: str, message: str, status: int = 400, document: str | None = None):
         super().__init__(message)
         self.code = code
         self.status = status
+        self.document = document
 
 
 def respond(status: int, body: dict) -> dict:
@@ -69,9 +70,9 @@ def parse(event: dict) -> dict:
         try:
             d["bytes"] = base64.b64decode(d.get("image") or "", validate=True)
         except ValueError:
-            raise BadRequest("bad_image", f"The {d['type']} photo could not be read.")
+            raise BadRequest("bad_image", f"The {d['type']} photo could not be read.", document=d["type"])
         if not d["bytes"]:
-            raise BadRequest("bad_image", f"The {d['type']} photo is empty.")
+            raise BadRequest("bad_image", f"The {d['type']} photo is empty.", document=d["type"])
     return request
 
 
@@ -194,6 +195,7 @@ def lambda_handler(event, context):
                 raise BadRequest(
                     "unreadable",
                     f"We could not read the name on the {d['type']}. Please retake the photo in good light, with the whole document in the frame.",
+                    document=d["type"],
                 )
         comparisons = compare(request["scheme"], documents)
         text = explain(comparisons, request["language"])
@@ -217,7 +219,10 @@ def lambda_handler(event, context):
         return respond(200, result)
     except BadRequest as e:
         log.info(json.dumps({"event": "bad_request", "code": e.code}))
-        return respond(e.status, {"error": e.code, "message": str(e)})
+        body = {"error": e.code, "message": str(e)}
+        if e.document:
+            body["document"] = e.document
+        return respond(e.status, body)
     except ImageUnreadable:
         log.info(json.dumps({"event": "bad_request", "code": "bad_image"}))
         return respond(400, {"error": "bad_image", "message": "A photo could not be read. Please retake it."})

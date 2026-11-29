@@ -97,3 +97,10 @@ def test_aadhaar_alone_has_nothing_to_compare():
     status, body = call(request(documents=[{"type": "aadhaar", "image": IMAGE}]))
     assert status == 400
     assert body["error"] == "nothing_to_compare"
+
+
+def test_bad_image_names_the_document():
+    docs = [{"type": "aadhaar", "image": IMAGE}, {"type": "passbook", "image": "not base64!!"}]
+    status, body = call(request(documents=docs))
+    assert status == 400
+    assert body["document"] == "passbook"
