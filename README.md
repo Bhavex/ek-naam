@@ -14,15 +14,15 @@ Built for the Campus to Cloud Hackathon (AWS, Techfest IIT Bombay). First target
 | --- | --- |
 | Anonymous survey, 48 students (46 complete) | About 1 in 6 have a name spelled differently across Aadhaar, marksheet and passbook; 1 in 5 had a form or KYC delayed or rejected by a mismatch; 78% would use a free pre-check |
 | Name engine, 60 tuning pairs | 60/60 (exact match 20/60, fuzzy match 12/60) |
-| Name engine, 20 unseen pairs written after the engine was frozen | 14/20 (exact 6/20, fuzzy 5/20), zero false "same person" |
-| Live API, 14 clean document sets | 14/14 completed, about 16 s each; name 26/28, date of birth 27/28, person verdict 26/28 |
-| Live API, 16 phone photos of a screen | None crashed or timed out; 13 asked for a retake instead of guessing |
+| Name engine, 20 unseen pairs written after tuning and never shown to the engine's author | 14/20 (exact 6/20, fuzzy 5/20), zero false "same person" |
+| Live API, 14 clean document sets | 14/14 completed, about 16 s median to the result; name 26/28, date of birth 27/28, same-person verdict 26/28 |
+| Live API, 16 phone photos of a screen | None crashed or timed out; 3 read in 30–40 s including upload, 13 asked for a retake instead of guessing |
 
-Details: [benchmark results](benchmark/benchmark_results.md) · [unseen pairs](benchmark/fresh_results.md) · [extraction results](benchmark/extraction_results.csv). Cashfree's free name-match tool needs merchant KYC, so it was not run.
+Details: [benchmark results](benchmark/benchmark_results.md) · [unseen pairs](benchmark/fresh_results.md) · [extraction results](benchmark/extraction_results.csv). Cashfree was not run: its free web tool hit a daily limit and full access needs merchant KYC.
 
 ## AWS
 
-API Gateway (HTTP API, throttled) → Lambda container (Python, Tesseract OCR, rule engine) → DynamoDB (verdicts only, 1-hour TTL). A second small Lambda serves the web app from the same HTTPS address, because CloudFront is not available on the free plan. CloudWatch keeps 7 days of logs with no document content and an alarm on errors. Everything is one SAM stack in `ap-southeast-2`.
+API Gateway (HTTP API, throttled) → Lambda container (Python, Tesseract OCR, rule engine) → DynamoDB (verdicts only, 1-hour TTL). A second small Lambda serves the web app from the same HTTPS address, because CloudFront wasn't available on our free-plan account. CloudWatch keeps 7 days of logs with no document content and an alarm on errors. Everything is one SAM stack in `ap-southeast-2`.
 
 ## Team
 
