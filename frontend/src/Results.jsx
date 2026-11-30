@@ -226,7 +226,16 @@ export default function Results({
     dob: comparisons.find((row) => row.document === type && row.field === "dob"),
   }));
   const statuses = cards.map((card) => documentStatus(card.name, card.dob));
-  const failCount = statuses.filter((status) => status === "fail").length;
+  const fixTargets = [
+    ...new Set(
+      cards.flatMap((card) =>
+        [card.name, card.dob]
+          .filter((row) => row?.portal === "will_likely_fail")
+          .map((row) => (text.docs[row.fix?.change] ? row.fix.change : card.type))
+      )
+    ),
+  ];
+  const failCount = fixTargets.length;
   const overall = failCount > 0 ? "fail" : statuses.includes("check") ? "check" : "ok";
   const aadhaarDobMissing = comparisons.some(
     (row) => row.field === "dob" && row.dob === "unreadable" && !row.reference && row.value
@@ -240,7 +249,11 @@ export default function Results({
 
       <div className={`result-summary result-summary-${overall}`} role="status">
         <p className="result-summary-title">
-          {overall === "fail" ? text.needFix(failCount) : overall === "check" ? text.needCheck : text.allGood}
+          {overall === "fail"
+            ? `${text.needFix(failCount)}: ${fixTargets.map((type) => text.docs[type] || type).join(", ")}`
+            : overall === "check"
+              ? text.needCheck
+              : text.allGood}
         </p>
         <p className="result-summary-note">
           {overall === "fail" ? text.needFixNote : overall === "check" ? text.needCheckNote : text.allGoodNote}
