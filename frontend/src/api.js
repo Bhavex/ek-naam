@@ -282,6 +282,17 @@ export async function runCheck({ language, documents }) {
           );
         }
         await new Promise((resolve) => setTimeout(resolve, 1000));
+        if (typeof document !== "undefined" && document.visibilityState === "hidden") {
+          await new Promise((resolve) => {
+            const onVisible = () => {
+              if (document.visibilityState === "visible") {
+                document.removeEventListener("visibilitychange", onVisible);
+                resolve();
+              }
+            };
+            document.addEventListener("visibilitychange", onVisible);
+          });
+        }
       }
     }
 
