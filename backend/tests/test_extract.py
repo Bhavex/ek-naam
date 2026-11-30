@@ -93,3 +93,11 @@ def test_caps_name_found_without_label():
         lines("SAMPLE STATE BOARD OF SECONDARY EDUCATION", "MOHAMMAD IMRAN KHAN", "Subject Max Marks"),
     )
     assert got["name"]["value"] == "MOHAMMAD IMRAN KHAN"
+
+
+def test_trailing_fragment_from_next_line_is_dropped():
+    from ek_naam.extract import trim_noise
+
+    assert trim_noise("PUJA KUMARI Se") == "PUJA KUMARI"
+    assert trim_noise("Rahul Kumar Verma") == "Rahul Kumar Verma"
+    assert trim_noise("Sneha Reddy G") == "Sneha Reddy G"

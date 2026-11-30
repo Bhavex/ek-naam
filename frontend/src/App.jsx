@@ -345,6 +345,15 @@ export default function App({ language = "hi", nightMode = false }) {
   }, [language]);
 
   useEffect(() => {
+    if (!speechSupported) return undefined;
+    const synthesis = window.speechSynthesis;
+    const load = () => synthesis.getVoices();
+    load();
+    synthesis.addEventListener?.("voiceschanged", load);
+    return () => synthesis.removeEventListener?.("voiceschanged", load);
+  }, [speechSupported]);
+
+  useEffect(() => {
     document.documentElement.dataset.theme = nightMode ? "dark" : "light";
     return () => {
       delete document.documentElement.dataset.theme;
@@ -428,46 +437,37 @@ export default function App({ language = "hi", nightMode = false }) {
     setSpeechUnavailable(false);
   }
 
-  async function speakExplanation() {
-    const text = result?.explanation?.text;
+  function speakExplanation(spokenText, spokenLanguage) {
+    const text = typeof spokenText === "string" && spokenText.trim() ? spokenText : result?.explanation?.text;
     if (!speechSupported || typeof text !== "string" || !text.trim()) return;
 
-    stopSpeech();
+    const synthesis = window.speechSynthesis;
+    synthesis.cancel();
     const speechRequestId = ++speechRequestIdRef.current;
     setSpeechUnavailable(false);
 
     try {
-      const synthesis = window.speechSynthesis;
-      const voiceLanguage = resultLanguage === "hi" ? "hi" : "en";
-      let voice = findMatchingVoice(synthesis.getVoices(), voiceLanguage);
-      if (!voice) {
-        const voices = await waitForMatchingVoice(synthesis, voiceLanguage);
-        voice = findMatchingVoice(voices, voiceLanguage);
-      }
-      if (speechRequestId !== speechRequestIdRef.current) return;
-      if (!voice) {
-        setSpeechUnavailable(true);
-        return;
-      }
-
+      const voiceLanguage = /[\u0900-\u097F]/.test(text) ? "hi" : spokenLanguage === "hi" ? "hi" : "en";
+      const voice = findMatchingVoice(synthesis.getVoices(), voiceLanguage);
       const utterance = new window.SpeechSynthesisUtterance(text);
       utterance.lang = voiceLanguage === "hi" ? "hi-IN" : "en-IN";
-      utterance.voice = voice;
+      if (voice) utterance.voice = voice;
+      utterance.rate = 0.95;
       utterance.onstart = () => {
         if (speechRequestId === speechRequestIdRef.current) setSpeechState("speaking");
       };
       utterance.onend = () => {
         if (speechRequestId === speechRequestIdRef.current) setSpeechState("idle");
       };
-      utterance.onerror = () => {
-        if (speechRequestId === speechRequestIdRef.current) {
-          setSpeechState("idle");
-          setSpeechUnavailable(true);
-        }
+      utterance.onerror = (event) => {
+        if (speechRequestId !== speechRequestIdRef.current) return;
+        setSpeechState("idle");
+        if (event?.error !== "interrupted" && event?.error !== "canceled") setSpeechUnavailable(true);
       };
       speechUtteranceRef.current = utterance;
       setSpeechState("speaking");
       synthesis.speak(utterance);
+      if (synthesis.paused) synthesis.resume();
     } catch {
       if (speechRequestId === speechRequestIdRef.current) {
         setSpeechState("idle");

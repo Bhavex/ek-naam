@@ -202,6 +202,10 @@ def lambda_handler(event, context):
         for comparison in comparisons:
             if comparison.get("fix"):
                 comparison["fix"]["text"] = fix_sentence(comparison["fix"], request["language"]).strip() or None
+                comparison["fix"]["texts"] = {
+                    language: fix_sentence(comparison["fix"], language).strip() or None
+                    for language in config.LANGUAGES
+                }
         check_id = str(uuid.uuid4())
         result = {
             "checkId": check_id,
@@ -210,6 +214,7 @@ def lambda_handler(event, context):
             "documents": documents,
             "comparisons": comparisons,
             "explanation": {"language": request["language"], "text": text},
+            "explanations": {language: explain(comparisons, language) for language in config.LANGUAGES},
         }
         result["expiresAt"] = save_result(check_id, result)
         log.info(json.dumps({

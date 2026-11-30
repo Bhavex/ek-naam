@@ -116,6 +116,8 @@ def trim_noise(value: str) -> str:
     words = value.split()
     while len(words) > 2 and len(words[0]) <= 2 and "." not in words[0] and not words[0].isupper():
         words = words[1:]
+    while len(words) > 2 and len(words[-1]) <= 2 and "." not in words[-1] and not words[-1].isupper():
+        words = words[:-1]
     return " ".join(words)
 
 

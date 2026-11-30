@@ -167,3 +167,4 @@ Change this shared contract only after telling the whole team.
 
 - `nothing_to_compare` (400): only an Aadhaar was sent. At least one of marksheet or passbook is required.
 - `fix.text`: the fix sentence in the request language, ready to show. `fix.change` stays the machine value.
+- `explanations`: `{hi, en}`, the explanation in both languages. `fix.texts`: `{hi, en}`, the fix sentence in both languages, so the app can switch language without a new check.

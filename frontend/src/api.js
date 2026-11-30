@@ -37,6 +37,7 @@ function normalizeFix(value) {
     source: typeof value.source === "string" ? value.source : null,
     binding: typeof value.binding === "boolean" ? value.binding : null,
     text: typeof value.text === "string" ? value.text : null,
+    texts: isRecord(value.texts) ? value.texts : null,
   };
 }
 
@@ -108,6 +109,7 @@ export function normalizeResponse(value) {
       text: typeof explanation.text === "string" ? explanation.text : null,
       audio: typeof explanation.audio === "string" ? explanation.audio : null,
     },
+    explanations: isRecord(value.explanations) ? value.explanations : null,
     expiresAt: typeof value.expiresAt === "string" ? value.expiresAt : null,
   };
 }

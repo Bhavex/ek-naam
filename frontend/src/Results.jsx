@@ -57,7 +57,7 @@ const TEXT = {
     },
     meaning: {
       same_person: "व्यक्ति एक ही है, लेकिन पोर्टल नामों का सटीक मिलान करता है।",
-      unclear: "हम नहीं बता सकते कि यह एक ही व्यक्ति है। अपना मूल दस्तावेज़ देखें।",
+      unclear: "हम पक्का नहीं कह सकते कि यह एक ही व्यक्ति है। अपना मूल दस्तावेज़ देखें।",
       different_person: "ये नाम अलग लगते हैं। अपना मूल दस्तावेज़ देखें।",
       dob_different: "जन्मतिथि आपके आधार से मेल नहीं खाती।",
       dob_swapped: "दिन और महीने का क्रम उलटा हो सकता है।",
@@ -122,11 +122,12 @@ function documentStatus(name, dob) {
   return "ok";
 }
 
-function FixLine({ fix, text }) {
-  if (!fix || !(fix.text || fix.change)) return null;
+function FixLine({ fix, text, language }) {
+  const sentence = fix?.texts?.[language] || fix?.text || fix?.change;
+  if (!sentence) return null;
   return (
     <p className="result-fix">
-      <span>{fix.text || fix.change}</span>
+      <span>{sentence}</span>
       <span className="result-source">
         {fix.binding ? `${text.official}${fix.source ? ` · ${fix.source}` : ""}` : text.suggestion}
       </span>
@@ -187,7 +188,7 @@ function DocumentCard({ type, name, dob, language, text }) {
       {(meaning || name?.fix) && (
         <div className="result-note">
           {meaning && <p className="result-meaning">{meaning}</p>}
-          <FixLine fix={name?.fix} text={text} />
+          <FixLine fix={name?.fix} text={text} language={language} />
         </div>
       )}
 
@@ -197,7 +198,7 @@ function DocumentCard({ type, name, dob, language, text }) {
             {text.meaning.dob_different}
             {dob.reasons?.includes("day_month_swapped") ? ` ${text.meaning.dob_swapped}` : ""}
           </p>
-          <FixLine fix={dob.fix} text={text} />
+          <FixLine fix={dob.fix} text={text} language={language} />
         </div>
       )}
     </article>
@@ -230,7 +231,7 @@ export default function Results({
   const aadhaarDobMissing = comparisons.some(
     (row) => row.field === "dob" && row.dob === "unreadable" && !row.reference && row.value
   );
-  const explanation = typeof result?.explanation?.text === "string" ? result.explanation.text.trim() : "";
+  const explanation = (result?.explanations?.[language] || result?.explanation?.text || "").trim();
   const speaking = speechState !== "idle";
 
   return (
@@ -260,11 +261,6 @@ export default function Results({
         </article>
       )}
 
-      {resultLanguage && language !== resultLanguage && (
-        <button className="result-link" type="button" onClick={onCheckAgain}>
-          {text.checkAgainIn(text.languageName)}
-        </button>
-      )}
 
       <div className="result-actions">
         {speechSupported && explanation && (
@@ -272,7 +268,7 @@ export default function Results({
             className="result-button result-button-primary"
             type="button"
             aria-pressed={speaking}
-            onClick={speaking ? onStop : onListen}
+            onClick={speaking ? onStop : () => onListen(explanation, language)}
           >
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               {speaking ? (
