@@ -3,13 +3,13 @@ aman clean (full watermark),clean,aman-aadhaar-clean.jpg,aadhaar,clean image,Ama
 aman clean (full watermark),clean,aman-marksheet-clean.jpg,marksheet,clean image,AMAN GUPTA,AMAN GUPTA,True,12/12/2005,2005-12-12,True,confident,same_person,same_person,True,match,False
 aman clean (full watermark),clean,aman-passbook-sibling.jpg,passbook,clean image,Amit Gupta,Amit Gupta,True,,,True,confident,different_person,different_person,True,not_printed,True
 aman clean (low watermark),clean,aman-aadhaar-clean-lowmark.jpg,aadhaar,clean image,Aman Gupta,Aman Gupta,True,12/12/2005,2005-12-12,True,confident,reference,,,reference,
-aman clean (low watermark),clean,aman-marksheet-clean.jpg,marksheet,clean image,AMAN GUPTA,AMAN GUPTA,True,12/12/2005,2005-12-12,True,confident,same_person,same_person,True,match,True
+aman clean (low watermark),clean,aman-marksheet-clean.jpg,marksheet,clean image,AMAN GUPTA,AMAN GUPTA,True,12/12/2005,2005-12-12,True,confident,same_person,same_person,True,match,False
 aman clean (low watermark),clean,aman-passbook-sibling.jpg,passbook,clean image,Amit Gupta,Amit Gupta,True,,,True,confident,different_person,different_person,True,not_printed,True
 ankit clean (full watermark),clean,ankit-aadhaar-clean.jpg,aadhaar,clean image,Ankit Sharma,Ankit Sharma,True,05/08/2006,2006-08-05,True,confident,reference,,,reference,
-ankit clean (full watermark),clean,ankit-marksheet-hindi-dob-swap.jpg,marksheet,clean image,अंकित शर्मा,अंकित शर्मा,True,08/05/2006,2006-05-08,True,confident,same_person,same_person,True,dob_different,False
+ankit clean (full watermark),clean,ankit-marksheet-hindi-dob-swap.jpg,marksheet,clean image,अंकित शर्मा,अंकित शर्मा,True,08/05/2006,2006-05-08,True,confident,same_person,same_person,True,dob_different,True
 ankit clean (full watermark),clean,ankit-passbook-mr.jpg,passbook,clean image,Mr. Ankit Sharma,Mr. Ankit Sharma,True,,,True,check,same_person,same_person,True,not_printed,True
 ankit clean (low watermark),clean,ankit-aadhaar-clean-lowmark.jpg,aadhaar,clean image,Ankit Sharma,Ankit Sharma,True,05/08/2006,2006-08-05,True,confident,reference,,,reference,
-ankit clean (low watermark),clean,ankit-marksheet-hindi-dob-swap.jpg,marksheet,clean image,अंकित शर्मा,अंकित शर्मा,True,08/05/2006,2006-05-08,True,confident,same_person,same_person,True,dob_different,False
+ankit clean (low watermark),clean,ankit-marksheet-hindi-dob-swap.jpg,marksheet,clean image,अंकित शर्मा,अंकित शर्मा,True,08/05/2006,2006-05-08,True,confident,same_person,same_person,True,dob_different,True
 ankit clean (low watermark),clean,ankit-passbook-mr.jpg,passbook,clean image,Mr. Ankit Sharma,Mr. Ankit Sharma,True,,,True,check,same_person,same_person,True,not_printed,True
 imran clean (full watermark),clean,imran-aadhaar-mohd.jpg,aadhaar,clean image,Mohd Imran Khan,Mohd Imran Khan,True,30/01/2006,2006-01-30,True,confident,reference,,,reference,
 imran clean (full watermark),clean,imran-marksheet-mohammad.jpg,marksheet,clean image,MOHAMMAD IMRAN KHAN,MOHAMMAD IMRAN KHAN,True,30/01/2006,2006-01-30,True,confident,same_person,same_person,True,match,True
@@ -24,20 +24,29 @@ meera clean (low watermark),clean,meera-aadhaar-clean-lowmark.jpg,aadhaar,clean 
 meera clean (low watermark),clean,meera-marksheet-clean.jpg,marksheet,clean image,MEERA NAIR,MEERA NAIR,True,17/06/2006,2006-06-17,True,confident,same_person,same_person,True,match,True
 meera clean (low watermark),clean,meera-passbook-clean.jpg,passbook,clean image,Meera Nair,Meera Nair,True,,,True,confident,same_person,same_person,True,not_printed,True
 pooja clean (full watermark),clean,pooja-aadhaar-clean.jpg,aadhaar,clean image,Pooja Kumari,Pooja Kumari,True,14/03/2006,2006-03-14,True,confident,reference,,,reference,
-pooja clean (full watermark),clean,pooja-marksheet-puja-typo.jpg,marksheet,clean image,PUJA KUMARI,PUJA KUMARI,True,14-03-2006,2006-03-14,True,check,same_person,same_person,True,dob_format,False
+pooja clean (full watermark),clean,pooja-marksheet-puja-typo.jpg,marksheet,clean image,PUJA KUMARI,PUJA KUMARI,True,14-03-2006,2006-03-14,True,check,same_person,same_person,True,dob_format,True
 pooja clean (full watermark),clean,pooja-passbook-caps.jpg,passbook,clean image,POOJA KUMARI,POOJA KUMARI,True,,,True,confident,same_person,same_person,True,not_printed,True
 pooja clean (low watermark),clean,pooja-aadhaar-clean-lowmark.jpg,aadhaar,clean image,Pooja Kumari,Pooja Kumari,True,14/03/2006,2006-03-14,True,confident,reference,,,reference,
-pooja clean (low watermark),clean,pooja-marksheet-puja-typo.jpg,marksheet,clean image,PUJA KUMARI,PUJA KUMARI,True,14-03-2006,2006-03-14,True,check,same_person,same_person,True,dob_format,False
+pooja clean (low watermark),clean,pooja-marksheet-puja-typo.jpg,marksheet,clean image,PUJA KUMARI,PUJA KUMARI,True,14-03-2006,2006-03-14,True,check,same_person,same_person,True,dob_format,True
 pooja clean (low watermark),clean,pooja-passbook-caps.jpg,passbook,clean image,POOJA KUMARI,POOJA KUMARI,True,,,True,confident,same_person,same_person,True,not_printed,True
 rahul clean (full watermark),clean,rahul-aadhaar-clean.jpg,aadhaar,clean image,Rahul Kumar Verma,Rahul Kumar Verma,True,22/07/2006,2006-07-22,True,confident,reference,,,reference,
-rahul clean (full watermark),clean,rahul-marksheet-dob-dots.jpg,marksheet,clean image,RAHUL KUMAR VERMA,RAHUL KUMAR VERMA,True,22.07.2006,2006-07-22,True,confident,same_person,same_person,True,dob_format,False
+rahul clean (full watermark),clean,rahul-marksheet-dob-dots.jpg,marksheet,clean image,RAHUL KUMAR VERMA,RAHUL KUMAR VERMA,True,22.07.2006,2006-07-22,True,confident,same_person,same_person,True,dob_format,True
 rahul clean (full watermark),clean,rahul-passbook-kr.jpg,passbook,clean image,Rahul Kr. Verma,Rahul Kr. Verma,True,,,True,confident,same_person,same_person,True,not_printed,True
 rahul clean (low watermark),clean,rahul-aadhaar-clean-lowmark.jpg,aadhaar,clean image,Rahul Kumar Verma,Rahul Kumar Verma,True,22/07/2006,2006-07-22,True,confident,reference,,,reference,
-rahul clean (low watermark),clean,rahul-marksheet-dob-dots.jpg,marksheet,clean image,RAHUL KUMAR VERMA,RAHUL KUMAR VERMA,True,22.07.2006,2006-07-22,True,confident,same_person,same_person,True,dob_format,False
+rahul clean (low watermark),clean,rahul-marksheet-dob-dots.jpg,marksheet,clean image,RAHUL KUMAR VERMA,RAHUL KUMAR VERMA,True,22.07.2006,2006-07-22,True,confident,same_person,same_person,True,dob_format,True
 rahul clean (low watermark),clean,rahul-passbook-kr.jpg,passbook,clean image,Rahul Kr. Verma,Rahul Kr. Verma,True,,,True,confident,same_person,same_person,True,not_printed,True
 sneha clean (full watermark),clean,sneha-aadhaar-surname-first.jpg,aadhaar,clean image,Gandla Sneha Reddy,Gandia Sneha Reddy,False,09/11/2005,2005-11-09,True,check,reference,,,reference,
-sneha clean (full watermark),clean,sneha-marksheet-order.jpg,marksheet,clean image,SNEHA REDDY GANDLA,SNEHA REDDY GANDLA,True,09/11/2005,2005-11-09,True,check,same_person,different_person,False,match,True
+sneha clean (full watermark),clean,sneha-marksheet-order.jpg,marksheet,clean image,SNEHA REDDY GANDLA,SNEHA REDDY GANDLA,True,09/11/2005,2005-11-09,True,check,same_person,unclear,False,match,True
 sneha clean (full watermark),clean,sneha-passbook-initial.jpg,passbook,clean image,G. Sneha Reddy,G. Sneha Reddy,True,,,True,check,unclear,unclear,True,not_printed,True
 sneha clean (low watermark),clean,sneha-aadhaar-surname-first-lowmark.jpg,aadhaar,clean image,Gandla Sneha Reddy,Gandia Sneha Reddy,False,09/11/2005,2005-11-09,True,check,reference,,,reference,
-sneha clean (low watermark),clean,sneha-marksheet-order.jpg,marksheet,clean image,SNEHA REDDY GANDLA,SNEHA REDDY GANDLA,True,09/11/2005,2005-11-09,True,check,same_person,different_person,False,match,True
+sneha clean (low watermark),clean,sneha-marksheet-order.jpg,marksheet,clean image,SNEHA REDDY GANDLA,SNEHA REDDY GANDLA,True,09/11/2005,2005-11-09,True,check,same_person,unclear,False,match,True
 sneha clean (low watermark),clean,sneha-passbook-initial.jpg,passbook,clean image,G. Sneha Reddy,G. Sneha Reddy,True,,,True,check,unclear,unclear,True,not_printed,True
+meera photos (meera-aadhaar-clean-photo.jpg),photo,meera-aadhaar-clean.jpg,aadhaar,full watermark,Meera Nair,Meera Nair,True,17/06/2006,2006-06-17,True,confident,reference,,,reference,
+meera photos (meera-aadhaar-clean-photo.jpg),photo,meera-marksheet-clean.jpg,marksheet,tilted,MEERA NAIR,MEERA NAIR,True,17/06/2006,2006-06-17,True,confident,same_person,same_person,True,match,False
+meera photos (meera-aadhaar-clean-photo.jpg),photo,meera-passbook-clean.jpg,passbook,heavy blur,Meera Nair,Meera Nair,True,,,True,confident,same_person,same_person,True,not_printed,True
+sneha photos (sneha-aadhaar-surname-first-photo.jpg),photo,sneha-aadhaar-surname-first.jpg,aadhaar,straight,Gandla Sneha Reddy,Gandia Sneha Reddy,False,09/11/2005,2005-11-09,True,check,reference,,,reference,
+sneha photos (sneha-aadhaar-surname-first-photo.jpg),photo,sneha-marksheet-order.jpg,marksheet,far away,SNEHA REDDY GANDLA,SNEHA REDDY GANDLA,True,09/11/2005,,False,check,same_person,unclear,False,match,False
+sneha photos (sneha-aadhaar-surname-first-photo.jpg),photo,sneha-passbook-initial.jpg,passbook,straight,G. Sneha Reddy,G. Sneha Reddy,True,,,True,check,unclear,unclear,True,not_printed,True
+sneha photos (sneha-aadhaar-surname-first-lowmark-photo2.jpg),photo,sneha-aadhaar-surname-first-lowmark.jpg,aadhaar,close,Gandla Sneha Reddy,be. Gandla Sneha Reddy,False,09/11/2005,2005-11-09,True,check,reference,,,reference,
+sneha photos (sneha-aadhaar-surname-first-lowmark-photo2.jpg),photo,sneha-marksheet-order.jpg,marksheet,far away,SNEHA REDDY GANDLA,SNEHA REDDY GANDLA,True,09/11/2005,,False,check,same_person,unclear,False,match,False
+sneha photos (sneha-aadhaar-surname-first-lowmark-photo2.jpg),photo,sneha-passbook-initial.jpg,passbook,straight,G. Sneha Reddy,G. Sneha Reddy,True,,,True,check,unclear,unclear,True,not_printed,True
