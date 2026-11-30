@@ -260,24 +260,29 @@ export async function runCheck({ language, documents }) {
 
   try {
     let response;
-    try {
-      response = await fetch(import.meta.env.VITE_API_URL, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ scheme: "pm-usp-csss", language, documents }),
-        signal: controller.signal,
-      });
-    } catch (error) {
-      if (timedOut) {
-        throw createCheckError("This is taking longer than expected. Please try again.", "TIMEOUT");
+    for (let attempt = 0; !response; attempt += 1) {
+      try {
+        response = await fetch(import.meta.env.VITE_API_URL, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ scheme: "pm-usp-csss", language, documents }),
+          signal: controller.signal,
+        });
+      } catch (error) {
+        if (timedOut) {
+          throw createCheckError("This is taking longer than expected. Please try again.", "TIMEOUT");
+        }
+        if (controller.signal.aborted || error?.name === "AbortError") {
+          throw createCheckError("This check was cancelled.", "CANCELLED");
+        }
+        if (attempt >= 1) {
+          throw createCheckError(
+            "Couldn't connect to the checking service. Check your connection and try again.",
+            "NETWORK_ERROR"
+          );
+        }
+        await new Promise((resolve) => setTimeout(resolve, 1000));
       }
-      if (controller.signal.aborted || error?.name === "AbortError") {
-        throw createCheckError("This check was cancelled.", "CANCELLED");
-      }
-      throw createCheckError(
-        "Couldn't connect to the checking service. Check your connection and try again.",
-        "NETWORK_ERROR"
-      );
     }
 
     if (!response.ok) {
