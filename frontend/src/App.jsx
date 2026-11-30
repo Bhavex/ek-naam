@@ -249,6 +249,7 @@ function findMatchingVoice(voices, language) {
   const languageCode = language === "hi" ? "hi" : "en";
   const locale = `${languageCode}-IN`.toLowerCase();
   return (
+    voices.find((voice) => (voice.lang || "").toLowerCase() === locale && voice.localService) ||
     voices.find((voice) => (voice.lang || "").toLowerCase() === locale) ||
     voices.find((voice) => (voice.lang || "").toLowerCase().startsWith(`${languageCode}-`)) ||
     voices.find((voice) => (voice.lang || "").toLowerCase() === languageCode) ||
@@ -452,7 +453,7 @@ export default function App({ language = "hi", nightMode = false }) {
       const utterance = new window.SpeechSynthesisUtterance(text);
       utterance.lang = voiceLanguage === "hi" ? "hi-IN" : "en-IN";
       if (voice) utterance.voice = voice;
-      utterance.rate = 0.95;
+      utterance.rate = 0.9;
       utterance.onstart = () => {
         if (speechRequestId === speechRequestIdRef.current) setSpeechState("speaking");
       };
