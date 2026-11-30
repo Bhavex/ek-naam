@@ -93,7 +93,7 @@ export const FAQ = {
       },
       {
         q: "Are my document photos saved?",
-        a: "No. Photos are read in memory and discarded as soon as the check finishes. We keep only the verdict (for example \"likely to fail\") for one hour, with no names, dates or photos, and then it is deleted automatically.",
+        a: "No. Photos are read in memory and discarded as soon as the check finishes. We keep only the verdict (for example \"likely to fail\") with no names, dates or photos. It expires after one hour, and AWS deletes expired records automatically, usually within a few days. Your photos stay only on your phone until you tap Start over or close the page.",
       },
       {
         q: "What is the difference between the portal view and the person view?",
@@ -126,7 +126,7 @@ export const FAQ = {
       },
       {
         q: "क्या मेरे दस्तावेज़ों की फ़ोटो सेव होती है?",
-        a: "नहीं। फ़ोटो केवल मेमोरी में पढ़ी जाती है और जाँच पूरी होते ही हटा दी जाती है। हम केवल नतीजा (जैसे \"फ़ेल होने की संभावना\") एक घंटे के लिए रखते हैं, बिना नाम, तारीख या फ़ोटो के, फिर वह अपने-आप मिट जाता है।",
+        a: "नहीं। फ़ोटो केवल मेमोरी में पढ़ी जाती है और जाँच पूरी होते ही हटा दी जाती है। हम केवल नतीजा (जैसे \"फ़ेल होने की संभावना\") रखते हैं, बिना नाम, तारीख या फ़ोटो के। यह एक घंटे बाद समाप्त हो जाता है और AWS ऐसे रिकॉर्ड अपने-आप मिटा देता है, आमतौर पर कुछ दिनों के भीतर। आपकी फ़ोटो केवल आपके फ़ोन पर रहती हैं, जब तक आप फिर से शुरू करें न दबाएँ या पेज बंद न करें।",
       },
       {
         q: "पोर्टल व्यू और व्यक्ति व्यू में क्या फ़र्क है?",
@@ -163,7 +163,7 @@ export const PRIVACY = {
       },
       {
         h: "What we keep",
-        p: "Only a check ID, the scheme, your language, the verdicts (for example \"likely to fail\") and the reason codes. No names, dates of birth, photos or explanation text. This record is deleted automatically after one hour.",
+        p: "Only a check ID, the scheme, your language, the verdicts (for example \"likely to fail\") and the reason codes. No names, dates of birth, photos or explanation text. This record expires after one hour, and AWS deletes expired records automatically, usually within a few days. The photos you chose stay only in your browser until you tap Start over or close the page.",
       },
       {
         h: "Logs",
@@ -189,7 +189,7 @@ export const PRIVACY = {
       },
       {
         h: "हम क्या रखते हैं",
-        p: "केवल एक जाँच ID, योजना, आपकी भाषा, नतीजे (जैसे \"फ़ेल होने की संभावना\") और कारण कोड। कोई नाम, जन्मतिथि, फ़ोटो या समझाने वाला टेक्स्ट नहीं। यह रिकॉर्ड एक घंटे बाद अपने-आप मिट जाता है।",
+        p: "केवल एक जाँच ID, योजना, आपकी भाषा, नतीजे (जैसे \"फ़ेल होने की संभावना\") और कारण कोड। कोई नाम, जन्मतिथि, फ़ोटो या समझाने वाला टेक्स्ट नहीं। यह रिकॉर्ड एक घंटे बाद समाप्त हो जाता है, और AWS ऐसे रिकॉर्ड अपने-आप मिटा देता है, आमतौर पर कुछ दिनों के भीतर। आपकी चुनी हुई फ़ोटो केवल आपके ब्राउज़र में रहती हैं, जब तक आप फिर से शुरू करें न दबाएँ या पेज बंद न करें।",
       },
       {
         h: "लॉग",
@@ -224,7 +224,7 @@ export const HOW = {
         p: "You see which document will likely fail and one clear step to fix it, with its source. Tap Listen to hear it in Hindi or English.",
       },
     ],
-    note: "It takes about 15 seconds. Your photos are never stored.",
+    note: "It usually takes 15–30 seconds; phone photos can take longer. Your photos are never stored on our server.",
   },
   hi: {
     title: "यह कैसे काम करता है",
@@ -242,7 +242,7 @@ export const HOW = {
         p: "आप देखते हैं कि कौन सा दस्तावेज़ रिजेक्ट हो सकता है और उसे ठीक करने का एक साफ़ कदम, उसके स्रोत के साथ। इसे हिंदी या अंग्रेज़ी में सुनने के लिए सुनें दबाएँ।",
       },
     ],
-    note: "इसमें लगभग 15 सेकंड लगते हैं। आपकी फ़ोटो कभी सेव नहीं होती।",
+    note: "आमतौर पर 15–30 सेकंड लगते हैं; फ़ोन से ली गई फ़ोटो में ज़्यादा समय लग सकता है। आपकी फ़ोटो हमारे सर्वर पर कभी सेव नहीं होती।",
   },
 };
 

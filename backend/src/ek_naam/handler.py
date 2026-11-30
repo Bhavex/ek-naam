@@ -51,6 +51,12 @@ def parse(event: dict) -> dict:
         request = json.loads(raw)
     except json.JSONDecodeError:
         raise BadRequest("bad_json", "The request could not be read.")
+    if not isinstance(request, dict):
+        raise BadRequest("bad_json", "The request must be a JSON object.")
+    if not isinstance(request.get("documents"), list) or not all(
+        isinstance(d, dict) for d in request["documents"]
+    ):
+        raise BadRequest("bad_documents", "Documents must be a list of objects.")
     if request.get("scheme") not in config.SCHEMES:
         raise BadRequest("bad_scheme", "This scholarship is not supported yet.")
     if request.get("language") not in config.LANGUAGES:

@@ -115,7 +115,7 @@ function documentStatus(name, dob) {
   if (name?.portal === "will_likely_fail" || dob?.portal === "will_likely_fail") return "fail";
   if (
     (name && name.person && name.person !== "same_person") ||
-    (dob && ["different", "unreadable"].includes(dob.dob) && dob.value)
+    (dob && ["different", "unreadable", "year_only", "missing"].includes(dob.dob))
   ) {
     return "check";
   }
@@ -138,7 +138,8 @@ function FixLine({ fix, text, language }) {
 function DocumentCard({ type, name, dob, language, text }) {
   const status = documentStatus(name, dob);
   const dobStatus = dob?.dob;
-  const showDob = dob && dobStatus !== "not_printed" && !(dobStatus === "unreadable" && !dob.value);
+  const showDob =
+    dob && dobStatus !== "not_printed" && !(dobStatus === "unreadable" && !dob.reference && dob.value);
   const meaning =
     name && name.portal === "will_likely_fail" && name.person
       ? text.meaning[name.person]

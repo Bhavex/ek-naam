@@ -23,6 +23,8 @@ CAPS_SKIP = re.compile(
 )
 NAME_SKIP = re.compile(r"(father|mother|guardian|school|institution|bank|branch|board)", re.I)
 DOB_LABEL = re.compile(r"(date\s*of\s*birth|d\.?o\.?b\.?|जन्म)", re.I)
+YEAR_LABEL = re.compile(r"year\s*of\s*birth|\byob\b|जन्म\s*वर्ष", re.IGNORECASE)
+YEAR = re.compile(r"\b(19\d{2}|20\d{2})\b")
 STRIP = re.compile(r"[^A-Za-zऀ-ॿ.'\- ]")
 
 
@@ -116,7 +118,13 @@ def trim_noise(value: str) -> str:
     words = value.split()
     while len(words) > 2 and len(words[0]) <= 2 and "." not in words[0] and not words[0].isupper():
         words = words[1:]
-    while len(words) > 2 and len(words[-1]) <= 2 and "." not in words[-1] and not words[-1].isupper():
+    while (
+        len(words) > 2
+        and len(words[-1]) <= 2
+        and "." not in words[-1]
+        and not words[-1].isupper()
+        and all(word.isupper() for word in words[:-1])
+    ):
         words = words[:-1]
     return " ".join(words)
 
@@ -172,6 +180,12 @@ def find_dob(lines: list[dict]) -> tuple[int, str | None]:
         d = parse_date(line["text"])
         if d:
             return i, d
+    for i, line in enumerate(lines):
+        if YEAR_LABEL.search(line["text"]):
+            for text in (line["text"], lines[i + 1]["text"] if i + 1 < len(lines) else ""):
+                m = YEAR.search(YEAR_LABEL.sub("", text))
+                if m:
+                    return i, m.group(1)
     return -1, None
 
 

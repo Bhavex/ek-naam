@@ -101,3 +101,16 @@ def test_trailing_fragment_from_next_line_is_dropped():
     assert trim_noise("PUJA KUMARI Se") == "PUJA KUMARI"
     assert trim_noise("Rahul Kumar Verma") == "Rahul Kumar Verma"
     assert trim_noise("Sneha Reddy G") == "Sneha Reddy G"
+
+
+def test_year_of_birth_is_read_as_year_only():
+    from ek_naam.extract import find_dob
+
+    lines = [{"text": "Rahul Kumar Verma"}, {"text": "Year of Birth : 2005"}]
+    assert find_dob(lines) == (1, "2005")
+
+
+def test_short_last_name_is_kept_when_name_is_not_caps():
+    from ek_naam.extract import trim_noise
+
+    assert trim_noise("Anna Mei Ng") == "Anna Mei Ng"

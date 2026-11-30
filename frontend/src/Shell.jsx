@@ -366,7 +366,7 @@ export default function Shell() {
       <footer className="site-footer">
         <p>
           {text.disclaimer} · <a href={REPO_URL} target="_blank" rel="noreferrer">{text.source}</a> ·{" "}
-          {text.updated} <time dateTime={__BUILD_DATE__}>{__BUILD_DATE__}</time>
+          {text.updated} <time dateTime={__BUILD_DATE__}>{__BUILD_DATE__}</time> · build {__BUILD_COMMIT__}
         </p>
       </footer>
 

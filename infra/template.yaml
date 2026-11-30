@@ -5,7 +5,7 @@ Description: Ek Naam - pre-submission name and DOB checker
 Parameters:
   AllowedOrigin:
     Type: String
-    Default: "*"
+    Default: "https://oixqc0618g.execute-api.ap-southeast-2.amazonaws.com"
 
 Globals:
   Function:

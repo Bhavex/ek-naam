@@ -114,3 +114,9 @@ def test_low_confidence_reading_keeps_a_same_person_abbreviation():
     comparisons = compare("pm-usp-csss", documents)
     assert comparisons[0]["person"] == "same_person"
     assert comparisons[0]["portal"] == "will_likely_fail"
+
+
+def test_non_object_json_is_a_client_error():
+    for body in ("null", "[]", '{"scheme":"pm-usp-csss","language":"en","documents":[1]}'):
+        response = lambda_handler({"body": body}, None)
+        assert response["statusCode"] == 400
