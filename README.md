@@ -12,7 +12,7 @@ Built for the Campus to Cloud Hackathon (AWS, Techfest IIT Bombay). First target
 
 | What we measured | Result |
 | --- | --- |
-| Anonymous survey, 48 students (46 complete) | About 1 in 6 have a name spelled differently across Aadhaar, marksheet and passbook; 1 in 5 had a form or KYC delayed or rejected by a mismatch; 78% would use a free pre-check |
+| Anonymous survey, 48 students (46 complete) | About 1 in 6 have a name spelled differently across Aadhaar, marksheet and passbook; 1 in 5 had a form or KYC delayed or rejected by a mismatch; 57% would use a free pre-check and 22% maybe ([responses](https://docs.google.com/spreadsheets/d/1QgR1gHZNBpdxdcLlKl7K9QBW659C33ptdlRUp3uo_5A/edit?usp=sharing)) |
 | Name engine, 60 tuning pairs | 60/60 (exact match 20/60, fuzzy match 12/60) |
 | Name engine, 20 unseen pairs written after tuning and never shown to the engine's author | 14/20 (exact 6/20, fuzzy 5/20), zero false "same person" |
 | Live API, 14 clean document sets | 14/14 completed, about 16 s median to the result; name 26/28, date of birth 27/28, same-person verdict 26/28 |
