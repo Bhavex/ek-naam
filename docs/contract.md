@@ -164,3 +164,6 @@ Change this shared contract only after telling the whole team.
 - A DOB never decides identity on its own.
 - `typed` means the applicant typed the value after the photo could not be read; it is shown to the applicant but never treated as read from the document.
 - What is stored: DynamoDB keeps only verdicts, reasons and an expiry (1 hour). Names, dates of birth, images and the explanation text are never stored.
+
+- `nothing_to_compare` (400): only an Aadhaar was sent. At least one of marksheet or passbook is required.
+- `fix.text`: the fix sentence in the request language, ready to show. `fix.change` stays the machine value.

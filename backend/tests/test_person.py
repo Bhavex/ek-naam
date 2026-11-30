@@ -147,18 +147,57 @@ def test_leading_titles_are_removed_but_middle_parts_are_preserved():
     assert person is Person.UNCLEAR
     assert reasons == [Reason.MISSING_PART]
 
-def test_generic_abbreviation_detection_for_unapproved_expansions():
+def test_generic_dotted_abbreviation_expansions_with_context():
     for reference, other in (
         ("Md. Nair", "Mohammad Nair"),
         ("Ch. Nair", "Choudhary Nair"),
     ):
         person, reasons = person_view(reference, other)
-        assert person is Person.UNCLEAR
+        assert person is Person.SAME_PERSON
         assert reasons == [Reason.ABBREVIATION]
 
     person, reasons = person_view("Km. Nair", "Kumari Nair")
     assert person is Person.SAME_PERSON
     assert reasons == [Reason.HONORIFIC]
+
+
+def test_general_name_romanization_variants():
+    for reference, other in (
+        ("Mohammed Arif", "Mohammad Aarif"),
+        ("Lakshmi Narayanan", "Laxmi Narayanan"),
+        ("Sachin Kushwaha", "Sachin Kushwah"),
+    ):
+        person, reasons = person_view(reference, other)
+        assert person is Person.SAME_PERSON
+        assert reasons == [Reason.PHONETIC_VARIANT]
+
+
+def test_dotted_name_abbreviations_with_matching_context():
+    for reference, other in (
+        ("Md. Salim Ansari", "Mohammed Salim Ansari"),
+        ("Ramesh Chandra Joshi", "Ramesh Ch. Joshi"),
+    ):
+        person, reasons = person_view(reference, other)
+        assert person is Person.SAME_PERSON
+        assert reasons == [Reason.ABBREVIATION]
+
+
+def test_cross_script_vowel_variant_with_two_matching_name_parts():
+    person, reasons = person_view("Rahul Kumar Verma", "राहुल कुमार वर्मा")
+    assert person is Person.SAME_PERSON
+    assert reasons == [Reason.SCRIPT_DIFFERENCE]
+
+
+def test_ocr_like_letter_class_difference_stays_unclear():
+    person, reasons = person_view("Sneha Reddy Gandla", "Sneha Reddy Gandia")
+    assert person is Person.UNCLEAR
+    assert reasons == [Reason.NEAR_MATCH_CHECK_ORIGINAL]
+
+
+def test_mixed_script_ocr_debris_stays_unclear():
+    person, reasons = person_view("Ankit Sharma", "अंकित erat j")
+    assert person is Person.UNCLEAR
+    assert reasons == [Reason.NEAR_MATCH_CHECK_ORIGINAL]
 
 
 def test_oversized_name_fails_closed_before_fuzzy_matching():

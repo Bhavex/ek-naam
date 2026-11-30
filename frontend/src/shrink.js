@@ -17,6 +17,11 @@ function loadImage(file) {
   });
 }
 
+export async function getPhotoDimensions(file) {
+  const image = await loadImage(file);
+  return { width: image.width, height: image.height };
+}
+
 function toBlob(canvas, quality) {
   return new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", quality));
 }

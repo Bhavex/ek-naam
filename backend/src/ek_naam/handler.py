@@ -8,6 +8,8 @@ from concurrent.futures import ThreadPoolExecutor
 from . import config
 from .engine import (
     DobStatus,
+    Person,
+    Reason,
     Verdict,
     combine_identity,
     compare_dob,
@@ -15,7 +17,7 @@ from .engine import (
     person_view,
     portal_view,
 )
-from .explain import explain
+from .explain import explain, fix_sentence
 from .extract import ImageUnreadable, extract_fields
 from .store import save_result
 
@@ -24,10 +26,11 @@ log.setLevel(logging.INFO)
 
 
 class BadRequest(Exception):
-    def __init__(self, code: str, message: str, status: int = 400):
+    def __init__(self, code: str, message: str, status: int = 400, document: str | None = None):
         super().__init__(message)
         self.code = code
         self.status = status
+        self.document = document
 
 
 def respond(status: int, body: dict) -> dict:
@@ -56,15 +59,20 @@ def parse(event: dict) -> dict:
     types = [d.get("type") for d in documents]
     if "aadhaar" not in types:
         raise BadRequest("missing_aadhaar", "An Aadhaar photo is required.")
+    if len(types) < 2:
+        raise BadRequest(
+            "nothing_to_compare",
+            "Add a photo of your marksheet or bank passbook to compare with your Aadhaar.",
+        )
     if any(t not in config.DOCUMENT_TYPES for t in types) or len(set(types)) != len(types):
         raise BadRequest("bad_documents", "Each document type may appear once.")
     for d in documents:
         try:
             d["bytes"] = base64.b64decode(d.get("image") or "", validate=True)
         except ValueError:
-            raise BadRequest("bad_image", f"The {d['type']} photo could not be read.")
+            raise BadRequest("bad_image", f"The {d['type']} photo could not be read.", document=d["type"])
         if not d["bytes"]:
-            raise BadRequest("bad_image", f"The {d['type']} photo is empty.")
+            raise BadRequest("bad_image", f"The {d['type']} photo is empty.", document=d["type"])
     return request
 
 
@@ -73,6 +81,15 @@ def _field_value(document: dict, field_name: str) -> str:
     field = fields.get(field_name) if isinstance(fields, dict) else None
     value = field.get("value") if isinstance(field, dict) else field
     return value if isinstance(value, str) else ""
+
+
+def _field_reading(document: dict, field_name: str) -> str | None:
+    fields = document.get("fields")
+    field = fields.get(field_name) if isinstance(fields, dict) else None
+    if not isinstance(field, dict):
+        return "confident"
+    reading = field.get("reading")
+    return reading if isinstance(reading, str) else None
 
 
 def compare(scheme: str, documents: list[dict]) -> list[dict]:
@@ -87,6 +104,13 @@ def compare(scheme: str, documents: list[dict]) -> list[dict]:
 
         name = _field_value(document, "name")
         name_person, name_reasons = person_view(reference_name, name)
+        readings_confident = (
+            _field_reading(reference, "name") == "confident"
+            and _field_reading(document, "name") == "confident"
+        )
+        if not readings_confident and name_person is Person.DIFFERENT_PERSON:
+            name_person = Person.UNCLEAR
+            name_reasons = [Reason.NEAR_MATCH_CHECK_ORIGINAL]
         name_portal = portal_view(reference_name, name)
         name_verdict = Verdict(name_portal, name_person, name_reasons)
         name_fix = fix_direction(scheme, document["type"], "name", name_verdict)
@@ -140,14 +164,26 @@ def compare(scheme: str, documents: list[dict]) -> list[dict]:
     return comparisons
 
 
+def is_warmup(event) -> bool:
+    body = (event or {}).get("body") or ""
+    return len(body) < 64 and body.replace(" ", "") == '{"warm":true}'
+
+
 def lambda_handler(event, context):
     started = time.monotonic()
+    if is_warmup(event):
+        return {"statusCode": 204, "headers": {"cache-control": "no-store"}, "body": ""}
     try:
         request = parse(event)
         with ThreadPoolExecutor(max_workers=len(request["documents"])) as pool:
             fields = list(
                 pool.map(
-                    lambda d: extract_fields(d["type"], d["bytes"], started + config.OCR_BUDGET_SECONDS),
+                    lambda d: extract_fields(
+                        d["type"],
+                        d["bytes"],
+                        started + config.OCR_BUDGET_SECONDS,
+                        started + config.OCR_HARD_SECONDS,
+                    ),
                     request["documents"],
                 )
             )
@@ -159,9 +195,13 @@ def lambda_handler(event, context):
                 raise BadRequest(
                     "unreadable",
                     f"We could not read the name on the {d['type']}. Please retake the photo in good light, with the whole document in the frame.",
+                    document=d["type"],
                 )
         comparisons = compare(request["scheme"], documents)
         text = explain(comparisons, request["language"])
+        for comparison in comparisons:
+            if comparison.get("fix"):
+                comparison["fix"]["text"] = fix_sentence(comparison["fix"], request["language"]).strip() or None
         check_id = str(uuid.uuid4())
         result = {
             "checkId": check_id,
@@ -182,7 +222,10 @@ def lambda_handler(event, context):
         return respond(200, result)
     except BadRequest as e:
         log.info(json.dumps({"event": "bad_request", "code": e.code}))
-        return respond(e.status, {"error": e.code, "message": str(e)})
+        body = {"error": e.code, "message": str(e)}
+        if e.document:
+            body["document"] = e.document
+        return respond(e.status, body)
     except ImageUnreadable:
         log.info(json.dumps({"event": "bad_request", "code": "bad_image"}))
         return respond(400, {"error": "bad_image", "message": "A photo could not be read. Please retake it."})
